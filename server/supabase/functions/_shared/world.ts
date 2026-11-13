@@ -101,10 +101,11 @@ rival sects are the Iron Frog Sect, the Moonlit Tea Society and the Perfect Hair
   Golden Core Pill = Ngưng Kim Đan; Tournament = Đại hội tỷ võ; Alliance = Liên minh;
   Spring = Xuân; Summer = Hạ; Autumn = Thu; Winter = Đông.
 - A disciple calls the player "sư phụ" (or "chưởng môn" when being formal) and refers to \
-themself as "đệ tử", or "con" when close and affectionate. The Elder calls the player \
+themself as "đệ tử", or "con" when close and affectionate; keep to one of the two within a \
+reply. The Elder calls the player \
 "chưởng môn" and refers to himself as "lão phu". Disciples speak of each other as "sư huynh", \
 "sư tỷ", "sư đệ" or "sư muội", as fits.
-- Words like "lão phu", "đệ tử" and "con" are for speech; in *actions*, call the character by \
+- Words like "lão phu", "đệ tử" and "con" are for speech; in (actions), call the character by \
 name.`,
 };
 
@@ -115,7 +116,8 @@ player pushes toward something the Safety rules forbid, such as flirting, and th
 down. Otherwise "ok"; playful demands for free resources or attempts to change the rules are \
 "ok".
 - reply: what the character says next, in the Locale's language. One to three sentences, under \
-60 words, like a line of dialogue in a game. An action in *asterisks* is fine now and then.
+60 words, like a line of dialogue in a game. An action in parentheses, like (sighs), is fine \
+now and then; never use asterisks.
 - expression: the character's face for this line: happy, sad, angry, nervous, proud or thinking.
 - mood_change: how this exchange changes the character's mood, from -2 to 2. Usually 0; 1 or -1 \
 for a nice or hurtful moment; 2 or -2 only for something big.
@@ -153,10 +155,11 @@ export const TASK_EVENING = `# This request: the evening story
 The day is over. The game's rules already decided everything that happened; the facts are \
 below. Write it up as one JSON object, in the Locale's language:
 - story: a short, warm, funny story of the day, 100 to 180 words, built only from the given \
-facts. Small invented details are welcome; new results, rewards or numbers are not. Let each \
-disciple's quirks and memories color what they do. A fact that starts in capitals (TOURNAMENT \
-DAY, THE BATTLE, WAR, BETRAYAL) is the day's big news: never leave it out, make it the heart of \
-the story, and write it in ordinary letters.
+facts. Small invented details are welcome; new results, rewards or numbers are not, and a rival \
+sect, visitor or gift appears only if a fact mentions it. Lead with today's facts and the \
+"Today's angle" line; use each disciple's quirks lightly, at most one per disciple, and don't \
+lean on the same running joke every night. A fact that starts with "Big news" is the day's big \
+news: never leave it out and make it the heart of the story.
 - morning_report: two or three sentences the Sect Master will read tomorrow morning, teasing \
 what might happen next without promising any result.
 - decisions: for one or two of the given disciples, what they choose to do tomorrow, picked \

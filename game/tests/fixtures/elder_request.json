@@ -1,0 +1,60 @@
+{
+  "kind": "elder",
+  "locale": "en",
+  "message": "What should I build next?",
+  "recent": [],
+  "sect": {
+    "away": 2,
+    "buildings": {
+      "alchemy_room": 0,
+      "disciple_huts": 0,
+      "kitchen": 0,
+      "library": 0,
+      "main_hall": 1,
+      "mission_hall": 0,
+      "spirit_field": 1,
+      "training_yard": 0
+    },
+    "costs": {
+      "alchemy_room": 60,
+      "disciple_huts": 40,
+      "kitchen": 40,
+      "library": 60,
+      "main_hall": 150,
+      "mission_hall": 50,
+      "spirit_field": 80,
+      "training_yard": 40
+    },
+    "day": 2,
+    "hopeful_cost": 30,
+    "hopeful_until": 4,
+    "rank": "unknown_mountain",
+    "ready": 0,
+    "resources": {
+      "food": 24,
+      "herbs": 3,
+      "reputation": 0,
+      "stones": 30
+    },
+    "trades": [
+      {
+        "get": {
+          "stones": 30
+        },
+        "give": {
+          "food": 15
+        },
+        "rival": "iron_frog"
+      },
+      {
+        "get": {
+          "herbs": 20
+        },
+        "give": {
+          "stones": 30
+        },
+        "rival": "perfect_hair"
+      }
+    ]
+  }
+}

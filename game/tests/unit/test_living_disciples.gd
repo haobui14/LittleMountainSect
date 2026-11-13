@@ -220,3 +220,24 @@ func test_relationships_and_decisions_survive_a_save() -> void:
 	sect.revision = 7
 	var copy := Sect.from_dict(SaveMigration.migrate(JSON.parse_string(JSON.stringify(sect.to_dict())))["data"])
 	assert_eq(copy.to_dict(), sect.to_dict())
+
+
+func test_a_vietnamese_message_is_answered_in_vietnamese() -> void:
+	assert_eq(ChatRules.reply_locale("Han ơi, hôm nay con có mệt không?", "en"), "vi")
+	assert_eq(ChatRules.reply_locale("Han oi hom nay con co met khong", "en"), "en", "no accents: keep the game's language")
+	assert_eq(ChatRules.reply_locale("Hello there", "vi"), "vi", "never switches away from Vietnamese")
+	var sect := NewGame.create(4)
+	var body := ChatRules.request(sect.disciples[0], [], "Mệt không con?", "en")
+	assert_eq(body["locale"], "vi")
+	assert_eq(body["disciple"]["name"], sect.disciples[0].name_en, "names stay as the game shows them")
+
+
+func test_the_elder_hears_how_the_sect_stands() -> void:
+	var sect := NewGame.create(4)
+	sect.buildings["spirit_field"] = 1
+	var body := ChatRules.request(null, [], "What next?", "en", sect)
+	var brief: Dictionary = body["sect"]
+	assert_eq(brief["buildings"]["spirit_field"], 1)
+	assert_eq(brief["costs"]["kitchen"], BuildingRules.upgrade_cost("kitchen", 1))
+	assert_eq(int(brief["resources"]["stones"]), int(sect.resources["stones"]))
+	assert_false(ChatRules.request(sect.disciples[0], [], "Hi", "en", sect).has("sect"), "only the Elder gets it")

@@ -333,7 +333,7 @@ func send_chat(target: String, message: String) -> Dictionary:
 
 	var result := {}
 	if backend:
-		result = await backend.chat(ChatRules.request(d, recent, text, Settings.locale))
+		result = await backend.chat(ChatRules.request(d, recent, text, Settings.locale, sect))
 	var data: Variant = result.get("data")
 	var line: Dictionary
 	if result.get("ok", false) and data is Dictionary and data.get("reply") is String:

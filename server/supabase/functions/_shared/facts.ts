@@ -36,6 +36,17 @@ export const RESOURCE_NAMES: Record<string, string> = {
   reputation: "Reputation",
 };
 
+export const BUILDING_NAMES: Record<string, string> = {
+  main_hall: "Main Hall",
+  disciple_huts: "Disciple Huts",
+  training_yard: "Training Yard",
+  spirit_field: "Spirit Field",
+  kitchen: "Kitchen",
+  alchemy_room: "Alchemy Room",
+  library: "Library",
+  mission_hall: "Mission Hall",
+};
+
 const RANK_NAMES: Record<string, string> = {
   unknown_mountain: "Unknown Mountain",
   rising_sect: "Rising Sect",
@@ -68,6 +79,10 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
+export function rivalTitle(rival: keyof typeof RIVAL_NAMES): string {
+  return rivalName(rival);
+}
+
 export function rankName(rank: string): string {
   return RANK_NAMES[rank] ?? rank;
 }
@@ -79,8 +94,24 @@ export function resourceList(amounts: Partial<Record<string, number>>): string {
     .join(", ");
 }
 
+/**
+ * "will be back tomorrow evening (day 4)": counted for the model, which got
+ * "three more days" wrong when it was given only the day number.
+ */
+export function backWhen(returnDay: number, gameDay?: number): string {
+  if (gameDay === undefined) return `will be back on day ${returnDay}`;
+  const days = returnDay - gameDay;
+  if (days <= 0) return `will be back this evening (day ${returnDay})`;
+  if (days === 1) return `will be back tomorrow evening (day ${returnDay})`;
+  return `will be back in ${days} days, on the evening of day ${returnDay}`;
+}
+
 /** One fact as a sentence. `name` turns a disciple id into a display name. */
-export function factSentence(fact: Fact, name: (id: string) => string): string {
+export function factSentence(
+  fact: Fact,
+  name: (id: string) => string,
+  gameDay?: number,
+): string {
   switch (fact.type) {
     case "trained":
       return fact.ready
@@ -97,9 +128,9 @@ export function factSentence(fact: Fact, name: (id: string) => string): string {
     case "healed":
       return `${name(fact.disciple)} recovered from an injury.`;
     case "mission_departed":
-      return `${joinNames(fact.team.map(name))} set out on ${
-        MISSION_NAMES[fact.mission]
-      } and will be back on day ${fact.return_day}.`;
+      return `${joinNames(fact.team.map(name))} set out on ${MISSION_NAMES[fact.mission]} and ${
+        backWhen(fact.return_day, gameDay)
+      }.`;
     case "mission_returned": {
       const gained = resourceList(fact.rewards);
       return `${joinNames(fact.team.map(name))} came back from ${MISSION_NAMES[fact.mission]}: ${
@@ -178,7 +209,7 @@ export function factSentence(fact: Fact, name: (id: string) => string): string {
       const matches = fact.matches.map((m) => `${m.won ? "beat" : "lost to"} ${rivalName(m.rival)}`)
         .join(", then ");
       const rewards = resourceList(fact.rewards);
-      return `TOURNAMENT DAY: the sect's ${
+      return `Big news, the tournament: the sect's ${
         fact.champions.length === 1 ? "champion" : "champions"
       } ${joinNames(fact.champions.map(name))} ${matches}, and the sect ${
         PLACE_WORDS[fact.place]
@@ -205,7 +236,7 @@ export function factSentence(fact: Fact, name: (id: string) => string): string {
         fact.stones > 0 ? `${fact.stones} Spirit Stones` : "",
         fact.item !== "none" ? PILL_NAMES[fact.item] : "",
       ].filter((t) => t).join(" and ");
-      return `BETRAYAL: ${rivalName(fact.rival, true)}, the sect's ally, broke the alliance${
+      return `Big news, a betrayal: ${rivalName(fact.rival)}, the sect's ally, broke the alliance${
         taken ? ` and made off with ${taken}` : ""
       }.`;
     }
@@ -214,19 +245,21 @@ export function factSentence(fact: Fact, name: (id: string) => string): string {
         rivalName(fact.rival, true)
       }, the sect's ally, sent ${fact.stones} Spirit Stones for the new season.`;
     case "war_declared":
-      return `WAR: ${
-        rivalName(fact.rival, true)
+      return `Big news, war: ${
+        rivalName(fact.rival)
       } declared war on the sect. The battle comes on day ${fact.battle_day}.`;
     case "war_result": {
       const hills = `The sect now holds ${fact.land} ${fact.land === 1 ? "hill" : "hills"}.`;
       if (fact.defenders.length === 0) {
-        return `THE BATTLE: nobody was home to defend the sect against ${rivalName(fact.rival)}, ${
-          fact.won ? "but its allies won the day" : "and it lost (nobody was hurt)"
-        }. ${hills}`;
+        return `Big news, the battle: nobody was home to defend the sect against ${
+          rivalName(fact.rival)
+        }, ${fact.won ? "but its allies won the day" : "and it lost (nobody was hurt)"}. ${hills}`;
       }
-      return `THE BATTLE: ${joinNames(fact.defenders.map(name))} defended the sect against ${
-        rivalName(fact.rival)
-      } and ${fact.won ? "won" : "lost (nobody was hurt badly)"}. ${hills}`;
+      return `Big news, the battle: ${
+        joinNames(fact.defenders.map(name))
+      } defended the sect against ${rivalName(fact.rival)} and ${
+        fact.won ? "won" : "lost (nobody was hurt badly)"
+      }. ${hills}`;
     }
     case "peace":
       return fact.paid > 0
@@ -279,5 +312,5 @@ export function relationshipWords(score: number): string {
 export function factSentences(request: EveningRequest): string[] {
   const names = new Map(request.disciples.map((d) => [d.card.id, d.card.name]));
   const name = (id: string) => names.get(id) ?? id;
-  return request.facts.map((fact) => factSentence(fact, name));
+  return request.facts.map((fact) => factSentence(fact, name, request.game_day));
 }

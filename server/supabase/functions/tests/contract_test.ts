@@ -18,6 +18,7 @@ import {
 import { TRAVEL_PLACE_IDS } from "../_shared/travel.ts";
 import { choiceIds, PLACE_IDS, PROBLEM_IDS } from "../_shared/events.ts";
 import {
+  BUILDINGS,
   DiscipleCardSchema,
   EveningRequestSchema,
   EventRequestSchema,
@@ -48,6 +49,7 @@ Deno.test("the game's quirk ids match the server's", async () => {
 
 Deno.test("the game's spirit roots, realms and pronouns match the server's", async () => {
   const balance = await gdscript("balance.gd");
+  assertEquals(stringArray(balance, "BUILDINGS"), [...BUILDINGS]);
   assertEquals(stringArray(balance, "SPIRIT_ROOTS"), [...SPIRIT_ROOTS]);
   assertEquals(stringArray(balance, "REALMS"), [...REALMS]);
   assertEquals(stringArray(balance, "PRONOUNS"), DiscipleCardSchema.shape.pronouns.options);
@@ -117,4 +119,11 @@ Deno.test("the server accepts the world's requests: an evening full of M6 facts 
     "travel",
   ]);
   assertEquals(GatewayRequestSchema.parse(letter).kind, "letter");
+});
+
+Deno.test("the server accepts the Elder's request with the sect as it stands", async () => {
+  const elder = GatewayRequestSchema.parse(await fixture("elder_request.json"));
+  if (elder.kind !== "elder") throw new Error("not an Elder request");
+  assertEquals(elder.sect?.buildings.main_hall, 1);
+  assertEquals((elder.sect?.hopeful_cost ?? 0) > 0, true, "a hopeful waits at the gate");
 });

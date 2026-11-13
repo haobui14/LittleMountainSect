@@ -1,5 +1,11 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { factSentence, joinNames, relationshipWords, resourceList } from "../_shared/facts.ts";
+import {
+  backWhen,
+  factSentence,
+  joinNames,
+  relationshipWords,
+  resourceList,
+} from "../_shared/facts.ts";
 import type { Fact } from "../_shared/schemas.ts";
 
 const names: Record<string, string> = { a: "Lin", b: "Bao", c: "Mei" };
@@ -131,7 +137,7 @@ Deno.test("every fact type becomes a sentence with the right names and numbers",
   for (const [fact, sentence] of cases) assertEquals(factSentence(fact, name), sentence);
 });
 
-Deno.test("the world's facts (M6) read as sentences, and the big ones start in capitals", () => {
+Deno.test('the world\'s facts (M6) read as sentences, and the big ones start with "Big news"', () => {
   const cases: Array<[Fact, string]> = [
     [{ type: "season", season: "summer", year: 1 }, "A new season begins: Summer of year 1."],
     [
@@ -142,7 +148,7 @@ Deno.test("the world's facts (M6) read as sentences, and the big ones start in c
         matches: [{ rival: "moonlit_tea", won: true }, { rival: "iron_frog", won: false }],
         rewards: { reputation: 8, stones: 20 },
       },
-      "TOURNAMENT DAY: the sect's champions Lin and Bao beat the Moonlit Tea Society, then lost " +
+      "Big news, the tournament: the sect's champions Lin and Bao beat the Moonlit Tea Society, then lost " +
       "to the Iron Frog Sect, and the sect came second in the tournament. Prize: 8 Reputation, " +
       "20 Spirit Stones.",
     ],
@@ -154,7 +160,7 @@ Deno.test("the world's facts (M6) read as sentences, and the big ones start in c
         matches: [{ rival: "perfect_hair", won: false }],
         rewards: {},
       },
-      "TOURNAMENT DAY: the sect's champion Mei lost to the Perfect Hair Pavilion, and the sect " +
+      "Big news, the tournament: the sect's champion Mei lost to the Perfect Hair Pavilion, and the sect " +
       "came last in the tournament.",
     ],
     [
@@ -167,21 +173,21 @@ Deno.test("the world's facts (M6) read as sentences, and the big ones start in c
     ],
     [
       { type: "betrayal", rival: "iron_frog", stones: 0, item: "healing_pill" },
-      "BETRAYAL: The Iron Frog Sect, the sect's ally, broke the alliance and made off with a " +
+      "Big news, a betrayal: the Iron Frog Sect, the sect's ally, broke the alliance and made off with a " +
       "Healing Pill.",
     ],
     [
       { type: "war_declared", rival: "iron_frog", battle_day: 33 },
-      "WAR: The Iron Frog Sect declared war on the sect. The battle comes on day 33.",
+      "Big news, war: the Iron Frog Sect declared war on the sect. The battle comes on day 33.",
     ],
     [
       { type: "war_result", rival: "iron_frog", won: false, defenders: ["a"], land: 1 },
-      "THE BATTLE: Lin defended the sect against the Iron Frog Sect and lost (nobody was hurt " +
+      "Big news, the battle: Lin defended the sect against the Iron Frog Sect and lost (nobody was hurt " +
       "badly). The sect now holds 1 hill.",
     ],
     [
       { type: "war_result", rival: "perfect_hair", won: true, defenders: [], land: 4 },
-      "THE BATTLE: nobody was home to defend the sect against the Perfect Hair Pavilion, but " +
+      "Big news, the battle: nobody was home to defend the sect against the Perfect Hair Pavilion, but " +
       "its allies won the day. The sect now holds 4 hills.",
     ],
     [
@@ -222,4 +228,11 @@ Deno.test("resources and relationships read as words", () => {
     "friendly",
     "close friends",
   ]);
+});
+
+Deno.test("a mission's return is counted from today, not left to the model", () => {
+  assertEquals(backWhen(5, 4), "will be back tomorrow evening (day 5)");
+  assertEquals(backWhen(4, 4), "will be back this evening (day 4)");
+  assertEquals(backWhen(7, 4), "will be back in 3 days, on the evening of day 7");
+  assertEquals(backWhen(7), "will be back on day 7");
 });

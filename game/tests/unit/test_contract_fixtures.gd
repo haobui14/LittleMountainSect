@@ -53,6 +53,12 @@ func test_the_chat_request_fixture_is_what_the_game_sends() -> void:
 	_check("chat_request.json", ChatRules.request(sect.disciples[2], recent, "Thật không?", "vi"))
 
 
+func test_the_elder_request_fixture_is_what_the_game_sends() -> void:
+	var sect: Sect = _fixture_sect()["sect"]
+	sect.candidate = {"disciple": DiscipleGenerator.generate(sect).to_dict(), "until": sect.day + 2}
+	_check("elder_request.json", ChatRules.request(null, [], "What should I build next?", "en", sect))
+
+
 func test_the_event_catalog_fixture_has_the_games_ids() -> void:
 	_check("event_catalog.json", EventCatalog.ids())
 

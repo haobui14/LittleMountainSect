@@ -8,6 +8,7 @@ import {
   type EveningRequest,
   EveningRequestSchema,
   EventRequestSchema,
+  GatewayRequestSchema,
   LetterRequestSchema,
 } from "../_shared/schemas.ts";
 import {
@@ -182,7 +183,8 @@ Deno.test("event and evening prompts reuse the world block and list the given fa
       "Remembers nothing special yet.",
       "Lin Xiaohe and Bảo Ngọc are friendly (6).",
       "- Lin Xiaohe trained and gained 12 cultivation progress.",
-      "- Bảo Ngọc set out on Hunt a Monster and will be back on day 5.",
+      "- Bảo Ngọc set out on Hunt a Monster and will be back tomorrow evening (day 5).",
+      "Today's angle: ",
     ]
   ) {
     assertStringIncludes(content, expected);
@@ -277,6 +279,31 @@ Deno.test("an evening names Elders and travellers, and leads with a tournament",
   const content = evening.messages[0].content as string;
   assertStringIncludes(content, "An Elder of the sect, who teaches instead of taking tasks");
   assertStringIncludes(content, "Away travelling: no allowed actions.");
-  assertStringIncludes(content, "TOURNAMENT DAY: the sect's champion Lin Xiaohe beat");
-  assertStringIncludes(text(evening.system.at(-1)!), "TOURNAMENT DAY");
+  assertStringIncludes(content, "Big news, the tournament: the sect's champion Lin Xiaohe beat");
+  assertStringIncludes(text(evening.system.at(-1)!), "Big news");
+});
+
+Deno.test("the Elder's chat carries the sect as it stands, outside the cached blocks", async () => {
+  const fixture = JSON.parse(
+    await Deno.readTextFile(
+      new URL("../../../../game/tests/fixtures/elder_request.json", import.meta.url),
+    ),
+  );
+  const request = GatewayRequestSchema.parse(fixture);
+  if (request.kind !== "elder") throw new Error("not an Elder request");
+  const chat = buildChat(request, [], { cacheTtl: "5m" });
+  const content = chat.messages[0].content as string;
+  for (
+    const expected of [
+      "<sect_today>",
+      "Built: Main Hall (level 1, next level 150 Spirit Stones)",
+      "Not built yet: Disciple Huts (40 Spirit Stones)",
+      "A hopeful waits at the gate until day 4; taking them in costs 30 Spirit Stones.",
+      "Trade open today:",
+    ]
+  ) {
+    assertStringIncludes(content, expected);
+  }
+  // The sect changes daily, so it stays out of the cached system blocks.
+  for (const block of chat.system) assert(!text(block).includes("A hopeful waits at the gate"));
 });

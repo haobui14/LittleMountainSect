@@ -16,17 +16,21 @@ import { type CacheTtl, MAX_TOKENS, type RequestKind } from "./config.ts";
 import { fill, PLACES, PROBLEMS } from "./events.ts";
 import { TRAVEL_PLACES } from "./travel.ts";
 import {
+  BUILDING_NAMES,
   factSentences,
   rankName,
   relationshipWords,
   RESOURCE_NAMES,
   resourceList,
+  rivalTitle,
 } from "./facts.ts";
 import {
+  BUILDINGS,
   type ChatReply,
   ChatReplySchema,
   type ChatRequest,
   type DiscipleCard,
+  type ElderSect,
   type EveningReply,
   EveningReplySchema,
   type EveningRequest,
@@ -146,6 +150,46 @@ function memoriesSection(name: string, memories: string[]): string {
     memories.map((m) => `- ${defuse(m)}`).join("\n");
 }
 
+/**
+ * The sect as it stands today, for the Elder's tips. It goes in the user
+ * message, not the cached character block, since it changes every day.
+ */
+export function describeSect(sect: ElderSect): string {
+  const built: string[] = [];
+  const unbuilt: string[] = [];
+  for (const id of BUILDINGS) {
+    const level = sect.buildings[id];
+    if (level === undefined) continue;
+    const name = BUILDING_NAMES[id] ?? id;
+    const cost = sect.costs[id] ?? 0;
+    const next = cost > 0 ? `, next level ${cost} Spirit Stones` : ", at its top level";
+    if ((level ?? 0) > 0) built.push(`${name} (level ${level}${next})`);
+    else unbuilt.push(cost > 0 ? `${name} (${cost} Spirit Stones)` : name);
+  }
+  const lines = [
+    `Day ${sect.day}. Rank: ${rankName(sect.rank)}. ` +
+    `Resources: ${resourceList(sect.resources) || "nothing at all"}.`,
+    `Built: ${built.join("; ") || "nothing yet"}.`,
+    `Not built yet: ${unbuilt.join("; ") || "none"}.`,
+  ];
+  if (sect.hopeful_cost > 0) {
+    lines.push(
+      `A hopeful waits at the gate until day ${sect.hopeful_until}; ` +
+        `taking them in costs ${sect.hopeful_cost} Spirit Stones.`,
+    );
+  }
+  for (const trade of sect.trades) {
+    lines.push(
+      `Trade open today: ${rivalTitle(trade.rival)} gives ${resourceList(trade.get)} ` +
+        `for ${resourceList(trade.give)}.`,
+    );
+  }
+  lines.push(
+    `Disciples ready to break through: ${sect.ready}. Away on missions: ${sect.away}.`,
+  );
+  return `<sect_today>\n${lines.join("\n")}\n</sect_today>`;
+}
+
 function conversation(
   request: ChatRequest,
   speaker: string,
@@ -156,9 +200,10 @@ function conversation(
   const history = lines.length > 0
     ? `<recent_conversation>\n${lines.join("\n")}\n</recent_conversation>\n`
     : "";
+  const sect = request.kind === "elder" && request.sect ? `${describeSect(request.sect)}\n` : "";
   return [{
     role: "user",
-    content: `${localeLine(request.locale)}\n${history}` +
+    content: `${localeLine(request.locale)}\n${sect}${history}` +
       `<player_message>${defuse(request.message)}</player_message>`,
   }];
 }
@@ -245,6 +290,26 @@ export function buildLetter(
 }
 
 /**
+ * A different way into each evening's story, by day, so the stories don't
+ * all open the same way or lean on the same jokes.
+ */
+export const STORY_ANGLES = [
+  "open with the weather on the mountain",
+  "tell part of it from the kitchen, around the cooking pot",
+  "center it on one small moment between two disciples",
+  "tell it the way a village gossip would retell it",
+  "end with something Patience, the Elder's turtle, does",
+  "open with a sound heard around the sect",
+  "build it around the day's meals",
+  "tell it as the Elder might note it in the sect's records",
+  "follow one ordinary object through the day",
+] as const;
+
+export function storyAngle(gameDay: number): string {
+  return STORY_ANGLES[gameDay % STORY_ANGLES.length];
+}
+
+/**
  * The evening story. [memories] maps a disciple id to their newest memories,
  * oldest first; the facts are written up by the server (facts.ts).
  */
@@ -286,7 +351,8 @@ export function buildEvening(
         `Resources: ${resourceList(request.sect.resources) || "nothing at all"}.\n\n` +
         `# The disciples\n${disciples}\n\n` +
         (bonds.length > 0 ? `# Between the disciples\n${bonds.join("\n")}\n\n` : "") +
-        `# What happened today\n${facts.length > 0 ? facts.join("\n") : "- A quiet day."}`,
+        `# What happened today\n${facts.length > 0 ? facts.join("\n") : "- A quiet day."}\n\n` +
+        `Today's angle: ${storyAngle(request.game_day)}.`,
     }],
     maxTokens: MAX_TOKENS.evening,
     schema: EveningReplySchema,

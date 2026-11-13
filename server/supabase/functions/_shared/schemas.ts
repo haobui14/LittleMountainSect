@@ -72,6 +72,17 @@ export const MISSIONS = [
 export const TIERS = ["great", "success", "partial", "failure", "disaster"] as const;
 export const RESOURCES = ["stones", "food", "herbs", "reputation"] as const;
 export const RANKS = ["unknown_mountain", "rising_sect", "famous_sect"] as const;
+/** The buildings, in the game's order (Balance.BUILDINGS; a contract test checks). */
+export const BUILDINGS = [
+  "main_hall",
+  "disciple_huts",
+  "training_yard",
+  "spirit_field",
+  "kitchen",
+  "alchemy_room",
+  "library",
+  "mission_hall",
+] as const;
 const Amount = z.int().min(0).max(1_000_000);
 const PillOrNone = z.enum([...PILLS, "none"]);
 const ChoiceIdSchema = z.string().regex(/^[a-z0-9_]{1,32}$/);
@@ -363,6 +374,40 @@ export const LetterRequestSchema = z.strictObject({
 });
 export type LetterRequest = z.infer<typeof LetterRequestSchema>;
 
+const SectResources = z.strictObject({
+  stones: Amount,
+  food: Amount,
+  herbs: Amount,
+  reputation: Amount,
+});
+
+/**
+ * The sect as it stands, sent with Elder chats so his tips fit it (he once
+ * told the player to build a Spirit Field that was already built).
+ */
+export const ElderSectSchema = z.strictObject({
+  day: z.int().min(1).max(1_000_000),
+  rank: z.enum(RANKS),
+  resources: SectResources,
+  /** Each building's level (0: not built). */
+  buildings: z.partialRecord(z.enum(BUILDINGS), z.int().min(0).max(5)),
+  /** The Spirit Stones each building's next level costs (0: at its top level). */
+  costs: z.partialRecord(z.enum(BUILDINGS), z.int().min(0).max(100_000)).default({}),
+  /** A hopeful at the gate: what taking them in costs and their last day (0: none). */
+  hopeful_cost: z.int().min(0).max(100_000).default(0),
+  hopeful_until: z.int().min(0).max(1_000_000).default(0),
+  /** The trades a rival would make today. */
+  trades: z.array(z.strictObject({
+    rival: z.enum(RIVALS),
+    give: z.partialRecord(z.enum(RESOURCES), Amount),
+    get: z.partialRecord(z.enum(RESOURCES), Amount),
+  })).max(3).default([]),
+  /** Disciples ready to break through, and disciples away on missions. */
+  ready: z.int().min(0).max(12).default(0),
+  away: z.int().min(0).max(12).default(0),
+});
+export type ElderSect = z.infer<typeof ElderSectSchema>;
+
 /** What the game sends to the AI gateway. */
 export const GatewayRequestSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -377,6 +422,8 @@ export const GatewayRequestSchema = z.discriminatedUnion("kind", [
     locale: LocaleSchema,
     recent: RecentSchema,
     message: MessageSchema,
+    /** Optional: older games don't send it. */
+    sect: ElderSectSchema.optional(),
   }),
   EveningRequestSchema,
   EventRequestSchema,

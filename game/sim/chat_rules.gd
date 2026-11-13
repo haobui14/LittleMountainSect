@@ -11,16 +11,71 @@ const MAX_MESSAGE_CHARS := 280
 
 ## The request body for the gateway. [param recent] is [{from, text}] with
 ## from "player" or "character", oldest first.
-static func request(d: Disciple, recent: Array, message: String, locale: String) -> Dictionary:
+## With [param sect], an Elder chat also carries the sect as it stands, so
+## his tips fit it.
+static func request(d: Disciple, recent: Array, message: String, locale: String, sect: Sect = null) -> Dictionary:
+	var text := message.strip_edges().left(MAX_MESSAGE_CHARS)
 	var body := {
 		"kind": "chat" if d else "elder",
-		"locale": locale,
+		"locale": reply_locale(text, locale),
 		"recent": recent.slice(-MAX_RECENT),
-		"message": message.strip_edges().left(MAX_MESSAGE_CHARS),
+		"message": text,
 	}
 	if d:
+		# Names stay as the game shows them, whatever language the reply is in.
 		body["disciple"] = DiscipleCard.build(d, locale)
+	elif sect:
+		body["sect"] = elder_brief(sect)
 	return body
+
+
+## The language to answer in: the game's, unless the player wrote with
+## Vietnamese letters in an English game. (Vietnamese typed without accents
+## looks like English, so it never switches the other way.)
+static func reply_locale(message: String, locale: String) -> String:
+	if locale == "vi":
+		return locale
+	var marks := 0
+	for c in message.to_lower():
+		if c in VIETNAMESE_LETTERS:
+			marks += 1
+	return "vi" if marks >= 2 else locale
+
+
+## Letters only Vietnamese uses among the game's two languages.
+const VIETNAMESE_LETTERS := "ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
+
+
+## The sect today, for the Elder: resources, buildings and what they cost,
+## a hopeful's price, the trades on offer and who is ready or away.
+static func elder_brief(sect: Sect) -> Dictionary:
+	var buildings := {}
+	var costs := {}
+	for building in Balance.BUILDINGS:
+		var level := sect.level(building)
+		buildings[building] = level
+		costs[building] = maxi(0, BuildingRules.upgrade_cost(building, level + 1)) if level < Balance.MAX_LEVEL else 0
+	var trades: Array[Dictionary] = []
+	for rival in RivalCatalog.ids():
+		if Rivals.can_trade(sect, rival)["ok"]:
+			var deal := Rivals.offer(sect, rival)
+			trades.append({"rival": rival, "give": deal["give"].duplicate(), "get": deal["get"].duplicate()})
+	var brief := {
+		"day": sect.day,
+		"rank": sect.rank(),
+		"resources": sect.resources.duplicate(),
+		"buildings": buildings,
+		"costs": costs,
+		"hopeful_cost": 0,
+		"hopeful_until": 0,
+		"trades": trades,
+		"ready": sect.disciples.filter(func(x: Disciple) -> bool: return CultivationRules.can_break_through(x)).size(),
+		"away": sect.disciples.filter(func(x: Disciple) -> bool: return sect.mission_of(x.id) != null).size(),
+	}
+	if not sect.candidate.is_empty():
+		brief["hopeful_cost"] = Recruiting.cost(sect)
+		brief["hopeful_until"] = int(sect.candidate["until"])
+	return brief
 
 
 ## Applies a chat reply ({mood_change, wants_action, safety}) to a disciple,

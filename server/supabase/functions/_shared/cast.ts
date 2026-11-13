@@ -259,6 +259,14 @@ lost progress or getting lost (a rescue follows) or an unhappy disciple leaving 
 Nobody ever dies.
 - Three rival sects: Iron Frog Sect, Moonlit Tea Society and Perfect Hair Pavilion. Trade, \
 gifts and alliances change their attitude. A tournament ends every season of 30 days.
+- Tasks: Train raises cultivation progress (roughly 15 to 25 a day); at 100 a disciple may try \
+a breakthrough. Work grows Food and Herbs (more with the Spirit Field). Rest restores Mood. \
+Missions are where Spirit Stones come from, with trades.
+- A hopeful at the gate waits three days; taking them in costs Spirit Stones (10 for each \
+disciple already in the sect). Each rival offers one trade every ten days; the Moonlit Tea \
+Society pays Spirit Stones for Herbs.
 - Good early habits: build the Spirit Field early, keep disciples fed and rested before \
-missions, and match missions to stats.`,
+missions, and match missions to stats.
+- When the message includes <sect_today>, base every tip on it: never suggest building \
+something already built, and say what things cost from it.`,
 } as const;
