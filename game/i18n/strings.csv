@@ -622,3 +622,62 @@ UI_TAP_BUILDING,"Tap a building to see it, build it or upgrade it.","Chạm vào
 UI_BREAKTHROUGH_WON,Breakthrough!,Đột phá thành công!
 UI_BREAKTHROUGH_LOST,Not this time…,Lần này chưa được…
 UI_OFFLINE_SHORT,Offline,Ngoại tuyến
+UI_MISSION_TERMS,Takes {min}–{max} days. Brings back {gains}.,Mất {min}–{max} ngày. Mang về {gains}.
+UI_TRACK_MORNING,Morning,Buổi sáng
+UI_TRACK_PLAN,Day plan,Kế hoạch
+UI_TRACK_FREE_TIME,Free time,Thời gian rảnh
+UI_TRACK_RESULTS,Evening,Buổi tối
+EVENING_DECISION,{name} plans to {action} tomorrow: ‘{reason}’,{name} định ngày mai sẽ {action}: ‘{reason}’
+TASK_HINT_TRAIN,+{gain} cultivation progress a day ({progress}/{max}). Ready to break through in about {days} days.,+{gain} tiến độ tu vi mỗi ngày ({progress}/{max}). Khoảng {days} ngày nữa là có thể đột phá.
+TASK_HINT_TRAIN_FULL,Progress is full. Choose Break through to try for the next realm.,Tiến độ đã đầy. Chọn Đột phá để thử lên cảnh giới tiếp theo.
+TASK_HINT_WORK,Brings in {gains} today.,Mang về {gains} hôm nay.
+TASK_HINT_REST,+{mood} Mood tonight.,+{mood} Tâm trạng tối nay.
+UI_ALL_AWAY,"Everyone is going out. Until they're back, nobody will be home to plan for or to chat with.","Cả tông môn đều ra ngoài. Đến khi họ về, sẽ không có ai ở nhà để lên kế hoạch hay trò chuyện."
+UI_NEEDS_STONES,{count} more Spirit Stones needed.,Cần thêm {count} Linh thạch.
+UI_GIFT_SHORT,Greyed-out gifts cost more than the sect has right now.,Quà bị mờ là những thứ tông môn chưa đủ để tặng.
+MORNING_CANDIDATE_LEFT,"{name} waited at the gate as long as they could, then went home.","{name} đã chờ ở cổng lâu nhất có thể, rồi đành về nhà."
+FACT_HILLS,The sect's {count} hills gave {gains}.,{count} ngọn đồi của tông môn cho {gains}.
+UI_NEW_GAME_CONFIRM,Start a new sect? The one you have now will be replaced.,Lập tông môn mới? Tông môn hiện tại sẽ bị thay thế.
+UI_START_OVER,Start over,Bắt đầu lại
+UI_KEEP_PLAYING,Keep playing,Chơi tiếp
+SECT_LIFE_1,The roof leaked in a brand-new place. Everyone agreed to call it a feature.,Mái nhà lại dột ở một chỗ mới tinh. Cả tông môn thống nhất gọi đó là nét đặc sắc.
+SECT_LIFE_2,"A crane landed on the Main Hall, looked around, and left unimpressed.","Một con hạc đáp xuống Chính điện, nhìn quanh một lượt, rồi bay đi với vẻ chẳng ấn tượng gì."
+SECT_LIFE_3,A sandal went missing. The main suspect is a goat nobody owns.,Một chiếc dép biến mất. Nghi phạm số một là một con dê chẳng ai nhận nuôi.
+SECT_LIFE_4,"Patience the turtle crossed the courtyard. It took all evening, and everyone watched.","Rùa Nhẫn Nại bò qua sân. Mất trọn một buổi tối, và ai cũng đứng xem."
+SECT_LIFE_5,Dinner debate: is tofu a food or a way of life? Still unresolved.,Tranh luận trong bữa tối: đậu phụ là món ăn hay là một lối sống? Vẫn chưa ngã ngũ.
+SECT_LIFE_6,"The wind rang the little bell all night, as if it had news.","Gió rung chiếc chuông nhỏ suốt đêm, như thể có tin gì muốn báo."
+SECT_LIFE_7,Fireflies gathered over the fields. Someone counted them; nobody checked.,Đom đóm tụ lại trên ruộng. Có người đếm được bao nhiêu con; chẳng ai kiểm tra.
+SECT_LIFE_8,A passing peddler offered a ‘genuine immortal's sock’. The sect politely declined.,Một người bán rong mời mua ‘chiếc tất thật của tiên nhân’. Tông môn lịch sự từ chối.
+SECT_LIFE_9,The well bucket came up with a frog in it. The frog seemed pleased with itself.,Gàu múc nước kéo lên một chú ếch. Chú ếch trông có vẻ rất tự hào.
+SECT_LIFE_10,Someone tried to meditate in the rain and achieved only very wet hair.,Có người thử thiền dưới mưa và chỉ đạt được một mái tóc ướt sũng.
+SECT_LIFE_11,The kitchen fire went out twice and was relit with great ceremony.,Bếp lửa tắt hai lần và được nhóm lại với nghi lễ long trọng.
+SECT_LIFE_12,A gust carried off the laundry. It was last seen heading for the clouds.,Một cơn gió cuốn bay đồ phơi. Lần cuối người ta thấy nó đang bay về phía mây.
+QUIRK_ROCK_COLLECTOR,collects ordinary rocks and names every one,sưu tầm đá thường và đặt tên cho từng viên
+EVENING_ROCK_COLLECTOR,{name} added a new rock to the collection and named it after the Elder.,{name} thêm một viên đá mới vào bộ sưu tập và đặt tên nó theo tên Trưởng lão.
+QUIRK_OFF_KEY_SINGER,"sings all day, always slightly off-key","hát suốt ngày, lúc nào cũng hơi lệch tông"
+EVENING_OFF_KEY_SINGER,{name} sang the sect to sleep. Several people stayed awake on purpose.,{name} hát ru cả tông môn ngủ. Vài người cố tình thức.
+QUIRK_EAGER_COOK,"insists on cooking, though nobody has asked","nhất quyết đòi nấu ăn, dù chẳng ai nhờ"
+EVENING_EAGER_COOK,{name} made porridge. Everyone kindly called it ‘brave’.,{name} nấu cháo. Mọi người tế nhị khen là ‘dũng cảm’.
+QUIRK_ALWAYS_LOST,gets lost walking between any two buildings,đi giữa hai tòa nhà nào cũng lạc
+EVENING_ALWAYS_LOST,"{name} went to fetch water and came back, eventually, from the other side of the mountain.","{name} đi lấy nước và cuối cùng cũng quay về, từ phía bên kia ngọn núi."
+QUIRK_PHILOSOPHER,answers every question with a deeper question,trả lời mọi câu hỏi bằng một câu hỏi sâu xa hơn
+EVENING_PHILOSOPHER,{name} asked whether rice dreams. Dinner went very quiet.,{name} hỏi liệu hạt gạo có biết mơ không. Bữa tối im phăng phắc.
+QUIRK_NEAT_FREAK,sweeps the same step forty times a day,một ngày quét cùng một bậc thềm bốn mươi lần
+EVENING_NEAT_FREAK,"{name} swept the courtyard, then swept it again in case the first time didn't count.","{name} quét sân, rồi quét lại lần nữa phòng khi lần đầu không tính."
+QUIRK_BAD_LIAR,"lies often and badly, mostly about snacks","hay nói dối mà nói dối rất dở, chủ yếu về đồ ăn vặt"
+EVENING_BAD_LIAR,"{name} swore they hadn't touched the dumplings, with dumpling on their chin.","{name} thề là chưa đụng vào bánh bao, trong khi cằm còn dính bánh."
+QUIRK_KITE_FLYER,"flies a kite at every chance, even indoors","hễ có dịp là thả diều, kể cả trong nhà"
+EVENING_KITE_FLYER,{name} flew a kite in the Main Hall. The Elder pretended not to see.,{name} thả diều trong Chính điện. Trưởng lão giả vờ không thấy.
+ELDER_TIP_6,Elder Mo Wen: ‘Train one disciple every day and they can break through within a week. Patience the turtle did it in ninety years.’,Mạc Vấn trưởng lão: ‘Cho một đệ tử tu luyện mỗi ngày thì trong một tuần là có thể đột phá. Rùa Nhẫn Nại thì mất chín mươi năm.’
+ELDER_TIP_7,Elder Mo Wen: ‘Too many herbs? The Moonlit Tea Society pays Spirit Stones for them. Look on the World tab.’,Mạc Vấn trưởng lão: ‘Thừa Thảo dược à? Nguyệt Trà Hội trả Linh thạch để mua đấy. Xem ở thẻ Thế giới.’
+ELDER_TIP_8,Elder Mo Wen: ‘A hopeful at the gate waits three days. A good hunt can pay their way in.’,Mạc Vấn trưởng lão: ‘Người xin nhập môn chờ ở cổng ba ngày. Một chuyến săn tốt là đủ tiền đón họ vào.’
+ELDER_TIP_9,"Elder Mo Wen: ‘The tournament comes at the end of the season. Strong, cheerful champions win it.’",Mạc Vấn trưởng lão: ‘Đại hội tỷ võ diễn ra vào cuối mùa. Đệ tử mạnh và vui vẻ sẽ thắng.’
+ELDER_TIP_10,Elder Mo Wen: ‘Build the Alchemy Room and turn your herbs into pills. A breakthrough goes better with one.’,Mạc Vấn trưởng lão: ‘Xây Đan phòng để biến Thảo dược thành đan dược. Đột phá có đan sẽ dễ hơn.’
+TALK_ROCK_COLLECTOR,"{name}: ‘Master, meet Pebble the Third. Pebble the Second is resting.’","{name}: ‘Sư phụ, đây là Sỏi Đệ Tam. Sỏi Đệ Nhị đang nghỉ ạ.’"
+TALK_OFF_KEY_SINGER,"{name}: ‘I wrote you a song, Master. The birds have asked me to stop.’",{name}: ‘Đệ tử sáng tác tặng sư phụ một bài hát. Lũ chim đã xin đệ tử đừng hát nữa.’
+TALK_EAGER_COOK,"{name}: ‘I'm making dinner tonight, Master. Please don't look so worried.’","{name}: ‘Tối nay đệ tử nấu cơm, sư phụ. Xin sư phụ đừng lo lắng thế.’"
+TALK_ALWAYS_LOST,{name}: ‘Master! Thank goodness. Which way is the kitchen? I've been looking since lunch.’,{name}: ‘Sư phụ! May quá. Bếp ở hướng nào ạ? Đệ tử tìm từ trưa tới giờ.’
+TALK_PHILOSOPHER,"{name}: ‘Master, if a disciple trains and nobody sees, did they really sweat?’","{name}: ‘Sư phụ, nếu đệ tử tu luyện mà không ai thấy, thì có thật là đã đổ mồ hôi không?’"
+TALK_NEAT_FREAK,"{name}: ‘Mind the step, Master. I've only swept it thirty times today.’",{name}: ‘Sư phụ cẩn thận bậc thềm. Hôm nay đệ tử mới quét có ba mươi lần thôi.’
+TALK_BAD_LIAR,"{name}: ‘I have never eaten a dumpling, Master. What is a dumpling?’","{name}: ‘Đệ tử chưa từng ăn bánh bao, sư phụ. Bánh bao là gì ạ?’"
+TALK_KITE_FLYER,"{name}: ‘The wind is perfect today, Master. For training, I mean. Not kites.’",{name}: ‘Hôm nay gió đẹp lắm sư phụ. Để tu luyện ấy ạ. Không phải để thả diều đâu.’

@@ -44,6 +44,9 @@ var _chronicle_shown := WorldView.CHRONICLE_PAGE
 ## and the day whose banners already sparkled.
 var _banner_texts: Array[String] = []
 var _celebrated_day := -1
+## The window width and the day's step the screen was last built for.
+var _built_width := 0.0
+var _built_step := ""
 
 
 func _ready() -> void:
@@ -85,9 +88,21 @@ func _rebuild() -> void:
 	if not GameState.has_game():
 		navigate.emit("title")
 		return
-	# An open chat refreshes itself; rebuilding would wipe what is being typed.
+	var width := get_viewport_rect().size.x
+	# An open chat refreshes itself; rebuilding would wipe what is being
+	# typed. Only a new window size rebuilds it, keeping the draft.
+	var draft := ""
 	if _chat_target != "" and is_instance_valid(_chat_view):
-		return
+		if is_equal_approx(width, _built_width):
+			return
+		draft = _chat_view.draft()
+	_built_width = width
+	# A new step starts on Today, where it happens: finishing the plan from
+	# the Mountain shows free time, and ending the day shows the evening.
+	if GameState.step != _built_step:
+		if _built_step != "":
+			_tab = "today"
+		_built_step = GameState.step
 	if is_instance_valid(_scroll):
 		_scroll_value = _scroll.scroll_vertical
 	UiKit.clear(self)
@@ -100,9 +115,11 @@ func _rebuild() -> void:
 		root.add_child(_hud(narrow))
 		var margin := MarginContainer.new()
 		margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		for side in ["left", "right", "top", "bottom"]:
+		for side in ["top", "bottom"]:
 			margin.add_theme_constant_override("margin_" + side, 12)
-		_chat_view = ChatView.new(_chat_target)
+		for side in ["left", "right"]:
+			margin.add_theme_constant_override("margin_" + side, UiKit.side_margin(self, UiKit.TODAY_MAX))
+		_chat_view = ChatView.new(_chat_target, draft)
 		_chat_view.closed.connect(func() -> void:
 			_chat_target = ""
 			_chat_view = null
@@ -113,11 +130,22 @@ func _rebuild() -> void:
 
 	var tabs := _tabs(narrow)
 	root.add_child(_hud(narrow))
+	var max_width := _max_width()
 	if not narrow:
-		# Wide: the step's action sits at the end of the tabs row.
+		# Wide: the step's action sits at the end of the tabs row, and why it
+		# can't be taken yet right under it.
 		tabs.add_child(_action_button())
-		root.add_child(tabs)
-	var scroll: Array = UiKit.scroll_column()
+		var top := UiKit.vbox(4)
+		top.add_theme_constant_override("separation", 4)
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 4
+		top.add_child(gap)
+		top.add_child(tabs)
+		for note in _action_notes():
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			top.add_child(note)
+		root.add_child(UiKit.sides(top, UiKit.side_margin(self, UiKit.WIDE_MAX)))
+	var scroll: Array = UiKit.scroll_column(UiKit.side_margin(self, max_width))
 	root.add_child(scroll[0])
 	_scroll = scroll[0]
 	var body: VBoxContainer = scroll[1]
@@ -135,9 +163,6 @@ func _rebuild() -> void:
 	if narrow:
 		root.add_child(_action_bar())
 		root.add_child(tabs)
-	else:
-		for note in _action_notes():
-			body.add_child(note)
 
 	# Cards pop in when the step or tab changes, not on every tap.
 	var view := "%s/%s/%d" % [GameState.step, _tab, GameState.sect.day]
@@ -147,6 +172,11 @@ func _rebuild() -> void:
 		Motion.stagger.call_deferred(body.get_children())
 	_restore_scroll.call_deferred(_scroll, _scroll_value)
 	_show_gains.call_deferred()
+
+
+## How wide the current tab's content may grow on a big screen.
+func _max_width() -> float:
+	return UiKit.TODAY_MAX if _tab == "today" else UiKit.WIDE_MAX
 
 
 func _restore_scroll(scroll: ScrollContainer, value: int) -> void:
@@ -160,7 +190,9 @@ func _restore_scroll(scroll: ScrollContainer, value: int) -> void:
 func _hud(narrow: bool) -> Control:
 	var panel := PanelContainer.new()
 	var box := UiKit.vbox(6)
-	panel.add_child(box)
+	# The bar's background spans the window; its content lines up with the
+	# centered column below on a big screen.
+	panel.add_child(UiKit.sides(box, maxi(0, UiKit.side_margin(self, UiKit.WIDE_MAX) - 12)))
 	var top := UiKit.hbox()
 	# The evening belongs to the day that just ended.
 	var day := GameState.report.day if GameState.step == "results" and GameState.report else GameState.sect.day
@@ -336,7 +368,23 @@ func _today(body: VBoxContainer) -> void:
 	body.add_child(UiKit.heading(tr("UI_STEP_" + GameState.step.to_upper())))
 	match GameState.step:
 		"morning":
-			_morning(body)
+			if UiKit.is_narrow(self):
+				_morning(body)
+			else:
+				# Wide: the morning beside a picture of the sect, so a quiet
+				# morning isn't a bare page.
+				var row := UiKit.hbox(16)
+				var column := UiKit.vbox(10)
+				column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_morning(column)
+				row.add_child(column)
+				var levels := {}
+				for building in Balance.BUILDINGS:
+					levels[building] = GameState.sect.level(building)
+				var picture := MountainView.new(levels, 300.0, false)
+				picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+				row.add_child(picture)
+				body.add_child(row)
 		"plan":
 			_plan(body)
 		"free_time":
@@ -479,6 +527,13 @@ func _plan(body: VBoxContainer) -> void:
 			var decision := Decisions.for_today(sect, d.id)
 			if not decision.is_empty():
 				var note := tr("UI_DECIDED").format({"action": tr("ACTION_" + String(decision["action"]).to_upper())})
+				# "Cook" or "meditate" is a home task by another name: say which.
+				var task := String(decision.get("task", ""))
+				if task != "" and task != String(decision["action"]) and task in Balance.HOME_TASKS:
+					note += " (%s)" % tr("TASK_" + task.to_upper())
+				var reason := String(decision.get("reason", ""))
+				if reason != "":
+					note += ": ‘%s’" % reason
 				if decision["overruled"]:
 					note += " " + tr("UI_OVERRULED")
 				box.add_child(UiKit.label(note, UiKit.SMALL_SIZE, UiKit.WARN if decision["overruled"] else UiKit.SOFT_INK))
@@ -494,6 +549,9 @@ func _plan(body: VBoxContainer) -> void:
 				(home if choice in Balance.HOME_TASKS else missions).add_child(b)
 			box.add_child(UiKit.label(tr("UI_AT_HOME"), UiKit.SMALL_SIZE, UiKit.SOFT_INK))
 			box.add_child(home)
+			var hint := task_hint(sect, d, current)
+			if hint != "":
+				box.add_child(UiKit.label(hint, UiKit.SMALL_SIZE, UiKit.JADE))
 			if missions.get_child_count() > 0:
 				box.add_child(UiKit.label(tr("UI_MISSIONS"), UiKit.SMALL_SIZE, UiKit.SOFT_INK))
 				box.add_child(missions)
@@ -501,6 +559,44 @@ func _plan(body: VBoxContainer) -> void:
 
 	for entry in GameState.plan.missions:
 		body.add_child(_team_card(entry))
+	if _all_away():
+		body.add_child(UiKit.label(tr("UI_ALL_AWAY"), UiKit.SMALL_SIZE, UiKit.WARN))
+
+
+## What a home task brings today, from the rules ("" for missions and the
+## tasks whose button already says it).
+static func task_hint(sect: Sect, d: Disciple, task: String) -> String:
+	match task:
+		"train":
+			if d.progress >= Balance.PROGRESS_MAX:
+				return TranslationServer.translate("TASK_HINT_TRAIN_FULL")
+			var gain := maxi(1, BuildingRules.training_gain(sect, d))
+			return TranslationServer.translate("TASK_HINT_TRAIN").format({
+				"gain": gain,
+				"progress": d.progress,
+				"max": Balance.PROGRESS_MAX,
+				"days": ceili(float(Balance.PROGRESS_MAX - d.progress) / gain),
+			})
+		"work":
+			return TranslationServer.translate("TASK_HINT_WORK").format({
+				"gains": ReportText.quantities({"food": BuildingRules.worker_food(sect, d), "herbs": BuildingRules.worker_herbs(sect, d)}),
+			})
+		"rest":
+			return TranslationServer.translate("TASK_HINT_REST").format({"mood": BuildingRules.rest_mood(sect, d)})
+	return ""
+
+
+## True when every disciple at the sect is going on a mission today, so
+## nobody will be home until they're back.
+func _all_away() -> bool:
+	var plan := GameState.plan
+	var sect := GameState.sect
+	if plan == null or plan.missions.is_empty():
+		return false
+	for d in sect.disciples:
+		if d.status == "home" and not sect.is_away(d.id) and plan.mission_of(d.id) == "":
+			return false
+	return true
 
 
 ## A disciple's face, name and Mood, for the top of a card.
@@ -520,6 +616,20 @@ func _name_row(d: Disciple, face: float) -> HBoxContainer:
 	return row
 
 
+## How long a mission takes and what it can bring back, from Balance.
+static func mission_terms(mission: String) -> String:
+	var def: Dictionary = Balance.MISSIONS[mission]
+	var gains: Array[String] = []
+	for resource: String in def["rewards"]:
+		var span: Array = def["rewards"][resource]
+		gains.append("%d–%d %s" % [span[0], span[1], ReportText.resource_name(resource)])
+	return TranslationServer.translate("UI_MISSION_TERMS").format({
+		"min": def["days"][0],
+		"max": def["days"][1],
+		"gains": ", ".join(gains),
+	})
+
+
 ## A mission's team: the mission, the faces going, and the likely result.
 func _team_card(entry: Dictionary) -> Control:
 	var sect := GameState.sect
@@ -530,9 +640,14 @@ func _team_card(entry: Dictionary) -> Control:
 	var box := UiKit.vbox(6)
 	card.add_child(box)
 	var top := UiKit.hbox(8)
-	top.add_child(UiKit.icon_label(Icons.task_kind(mission), ReportText.mission_name(mission), UiKit.FONT_SIZE, UiKit.JADE, 24.0))
+	# The title takes the row's spare width; without it the wrapping label
+	# shrank to one letter per line next to the chip.
+	var title := UiKit.icon_label(Icons.task_kind(mission), ReportText.mission_name(mission), UiKit.FONT_SIZE, UiKit.JADE, 24.0)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
 	top.add_child(UiKit.chip(tr("UI_LIKELY").format({"tier": tr("TIER_" + likely.to_upper())}), UiKit.TIER_COLORS.get(likely, UiKit.LINE)))
 	box.add_child(top)
+	box.add_child(UiKit.label(mission_terms(mission), UiKit.SMALL_SIZE, UiKit.SOFT_INK))
 	var faces := UiKit.hbox(4)
 	for id: String in team:
 		var d := sect.disciple(id)
@@ -625,7 +740,7 @@ func _talk_card(d: Disciple) -> Control:
 ## Disciple cards side by side when the screen is wide enough.
 func _card_grid() -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = UiKit.columns(self, 380.0, 3)
+	grid.columns = UiKit.columns(self, 380.0, 3, UiKit.TODAY_MAX)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -650,7 +765,7 @@ func _results(body: VBoxContainer) -> void:
 			story.add_child(UiKit.label(String(evening["story"])))
 			body.add_child(story)
 			for decision: Dictionary in evening.get("decisions", []):
-				body.add_child(UiKit.label(ReportText.decision_line(sect, decision, _locale()), UiKit.SMALL_SIZE, UiKit.JADE))
+				body.add_child(UiKit.label(ReportText.decision_line(sect, decision, _locale(), true), UiKit.SMALL_SIZE, UiKit.JADE))
 			for change: Dictionary in evening.get("relationships", []):
 				body.add_child(UiKit.label(ReportText.relationship_line(sect, change, _locale()), UiKit.SMALL_SIZE, UiKit.JADE))
 			body.add_child(UiKit.label(tr("UI_WHAT_HAPPENED"), UiKit.FONT_SIZE, UiKit.JADE))
@@ -881,6 +996,9 @@ func _slot(building: String) -> Control:
 		var b := UiKit.primary(tr(key).format({"cost": check["cost"]}), "upgrade_" + building, _upgrade.bind(building), "stones")
 		b.disabled = not check["ok"]
 		box.add_child(b)
+		var short := int(check["cost"]) - int(sect.resources["stones"])
+		if short > 0:
+			box.add_child(UiKit.label(tr("UI_NEEDS_STONES").format({"count": short}), UiKit.SMALL_SIZE, UiKit.WARN))
 	return card
 
 

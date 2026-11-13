@@ -26,7 +26,8 @@ static func roll(sect: Sect) -> void:
 	var home := sect.available_disciples()
 	if home.size() < 2:
 		return
-	if not sect.rng.chance(Balance.EVENT_CHANCE):
+	var overdue := sect.day >= sect.next_event_day + Balance.EVENT_PITY_DAYS
+	if not overdue and not sect.rng.chance(Balance.EVENT_CHANCE):
 		return
 	var problems: Array[String] = []
 	for problem in EventCatalog.random_problems():

@@ -50,3 +50,14 @@ func test_a_new_game_matches_the_gdd_start() -> void:
 	assert_eq(sect.rank(), "unknown_mountain")
 	assert_true(sect.missions.is_empty())
 	assert_null(sect.last_report)
+
+
+func test_new_disciples_rarely_share_a_quirk() -> void:
+	var sect := NewGame.create(31)
+	for i in 4:
+		sect.disciples.append(DiscipleGenerator.generate(sect))
+	var seen := {}
+	for d in sect.disciples:
+		for quirk in d.quirks:
+			assert_false(seen.has(quirk), "%s is already in the sect" % quirk)
+			seen[quirk] = true

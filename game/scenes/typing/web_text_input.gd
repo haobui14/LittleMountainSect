@@ -132,6 +132,13 @@ func clear() -> void:
 		text_changed.emit("")
 
 
+## Puts [param value] in the box (a draft kept across a screen rebuild).
+func set_text(value: String) -> void:
+	if _element != null:
+		_element.value = value
+		text_changed.emit(value)
+
+
 func set_enabled(on: bool) -> void:
 	if _element != null:
 		_element.disabled = not on

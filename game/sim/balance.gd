@@ -265,8 +265,11 @@ const RETURN_LOYALTY := 40
 ## CANDIDATE_DAYS days while the sect has room.
 const RECRUIT_FIRST_DAY := 3
 const RECRUIT_EVERY: Array[int] = [4, 7]
-const CANDIDATE_DAYS := 2
-const RECRUIT_COST_BASE := 20
+## Three days, so a hunt that brings the price home can still make it.
+const CANDIDATE_DAYS := 3
+## The first hopeful costs 30 Spirit Stones in a sect of three; each one
+## after costs 10 more.
+const RECRUIT_COST_BASE := 0
 const RECRUIT_COST_PER := 10
 ## A famous sect attracts talent: candidates' Talent bonus by Main Hall level.
 const RANK_TALENT: Array[int] = [0, 0, 1, 2]
@@ -276,6 +279,9 @@ const RANK_TALENT: Array[int] = [0, 0, 1, 2]
 const EVENT_FIRST_DAY := 3
 const EVENT_CHANCE := 0.5
 const EVENT_COOLDOWN: Array[int] = [2, 3]
+## Once an event is this many days overdue, the next morning with two
+## disciples at home has one for sure.
+const EVENT_PITY_DAYS := 2
 ## The same problem doesn't come back until this many others have.
 const EVENT_NO_REPEAT := 5
 ## The Sect Chronicle keeps this many big moments (M6 reads it).
@@ -313,7 +319,7 @@ const TRUST_MAX := 100
 const START_TRUST := 30
 ## Attitude moves this much toward home every ATTITUDE_DRIFT_EVERY days.
 const ATTITUDE_DRIFT := 1
-const ATTITUDE_DRIFT_EVERY := 3
+const ATTITUDE_DRIFT_EVERY := 5
 ## Attitude marks for the words on the World tab: hostile at or below
 ## HOSTILE, cold at or below COLD, wary below WARY, neutral up to FRIENDLY,
 ## friendly below WARM, then warm (allied when in an alliance).

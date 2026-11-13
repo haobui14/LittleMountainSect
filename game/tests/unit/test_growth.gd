@@ -2,7 +2,7 @@ extends GutTest
 ## Recruiting, setbacks (lost and left) and the version 3 save (M5).
 
 
-func test_a_hopeful_comes_to_the_gate_from_day_three_and_waits_two_days() -> void:
+func test_a_hopeful_comes_to_the_gate_from_day_three_and_waits_three_days() -> void:
 	var sect := SimFixtures.sect()
 	sect.day = 2
 	Recruiting.roll(sect)
@@ -10,11 +10,12 @@ func test_a_hopeful_comes_to_the_gate_from_day_three_and_waits_two_days() -> voi
 	sect.day = 3
 	Recruiting.roll(sect)
 	assert_false(sect.candidate.is_empty())
-	assert_eq(int(sect.candidate["until"]), 4)
+	assert_eq(int(sect.candidate["until"]), 5)
 	assert_between(sect.next_candidate_day, 3 + Balance.RECRUIT_EVERY[0], 3 + Balance.RECRUIT_EVERY[1])
-	sect.day = 5
+	sect.day = 6
 	Recruiting.roll(sect)
-	assert_true(sect.candidate.is_empty(), "gone after two days")
+	assert_true(sect.candidate.is_empty(), "gone after three days")
+	assert_eq(int(sect.candidate_left["day"]), 6, "the morning is told")
 
 
 func test_recruiting_costs_stones_and_needs_room() -> void:
@@ -22,10 +23,10 @@ func test_recruiting_costs_stones_and_needs_room() -> void:
 	sect.day = 3
 	Recruiting.roll(sect)
 	var hopeful := Recruiting.candidate(sect)
-	assert_eq(Recruiting.cost(sect), 50, "20 + 10 per disciple")
-	sect.resources["stones"] = 49
+	assert_eq(Recruiting.cost(sect), 30, "10 per disciple")
+	sect.resources["stones"] = 29
 	assert_eq(Recruiting.can_accept(sect)["reason"], "not_enough_stones")
-	sect.resources["stones"] = 50
+	sect.resources["stones"] = 30
 	assert_true(Recruiting.accept(sect))
 	assert_eq(sect.disciples.size(), 4)
 	assert_eq(sect.disciples.back().id, hopeful.id)

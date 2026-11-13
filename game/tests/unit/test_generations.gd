@@ -178,12 +178,12 @@ func test_two_travellers_never_send_letters_the_same_day() -> void:
 	assert_eq(int(sect.disciple("b").travel["next_letter_day"]), sect.day + 1)
 
 
-func test_a_version_3_save_migrates_to_version_4() -> void:
+func test_a_version_3_save_migrates_to_the_current_version() -> void:
 	var sect := NewGame.create(11)
 	sect.candidate = {"disciple": DiscipleGenerator.generate(sect).to_dict(), "until": 3}
 	var save := sect.to_dict()
 	save["version"] = 3
-	for key in ["rivals", "land", "war", "last_war_day", "tournament", "travel_request", "next_travel_day", "letter", "alumni"]:
+	for key in ["rivals", "land", "war", "last_war_day", "tournament", "travel_request", "next_travel_day", "letter", "alumni", "plan_draft", "candidate_left"]:
 		save.erase(key)
 	for d: Dictionary in save["disciples"] + [save["candidate"]["disciple"]]:
 		for key in ["role", "joined_day", "travel"]:
@@ -196,6 +196,20 @@ func test_a_version_3_save_migrates_to_version_4() -> void:
 	assert_eq(loaded.disciples[0].role, "disciple")
 	assert_eq(loaded.disciples[0].joined_day, 1)
 	assert_eq(Recruiting.candidate(loaded).role, "disciple")
-	assert_eq(loaded.to_dict()["version"], 4)
+	assert_eq(loaded.to_dict()["version"], Sect.SAVE_VERSION)
 	var again := Sect.from_dict(SaveMigration.migrate(JSON.parse_string(JSON.stringify(loaded.to_dict())))["data"])
-	assert_eq(again.to_dict(), loaded.to_dict(), "a v4 save round-trips")
+	assert_eq(again.to_dict(), loaded.to_dict(), "a current save round-trips")
+
+
+func test_a_version_4_save_migrates_to_version_5() -> void:
+	var sect := NewGame.create(12)
+	var save := sect.to_dict()
+	save["version"] = 4
+	save.erase("plan_draft")
+	save.erase("candidate_left")
+	var migrated := SaveMigration.migrate(JSON.parse_string(JSON.stringify(save)))
+	assert_true(migrated["ok"])
+	var loaded := Sect.from_dict(migrated["data"])
+	assert_eq(loaded.plan_draft, {})
+	assert_eq(loaded.candidate_left, {})
+	assert_eq(loaded.to_dict()["version"], 5)

@@ -4,12 +4,16 @@ extends RefCounted
 ## the narrow/wide layout rule. Screens are built in code so they can reflow
 ## for a phone held upright or a desktop window.
 ##
-## The base viewport is 480x480 with stretch "expand": the shorter side of the
-## screen is always 480 units, so an upright phone gets a tall narrow canvas
-## and a desktop gets a wide one.
+## The base viewport is 480x480 with stretch "expand", and App sizes the canvas
+## from the window's CSS size: a phone's shorter side is 480 units, and a
+## desktop gets about one unit per CSS pixel (see App.zoom_for).
 
 ## Below this width (in canvas units) screens use a single column.
 const NARROW_WIDTH := 720.0
+## On a wide screen, content stops growing at these widths and is centered:
+## the Today tab (story text and two columns of cards) and the other tabs.
+const TODAY_MAX := 820.0
+const WIDE_MAX := 1120.0
 const FONT_SIZE := 18
 const SMALL_SIZE := 15
 const HEADING_SIZE := 24
@@ -44,9 +48,26 @@ static func is_narrow(node: CanvasItem) -> bool:
 	return node.get_viewport_rect().size.x < NARROW_WIDTH
 
 
-## How many cards of about [param card_width] fit across the screen.
-static func columns(node: CanvasItem, card_width: float, most: int) -> int:
-	return clampi(int((node.get_viewport_rect().size.x - 24.0) / card_width), 1, most)
+## How many cards of about [param card_width] fit across the screen, or
+## across [param max_width] when the screen is wider.
+static func columns(node: CanvasItem, card_width: float, most: int, max_width: float = WIDE_MAX) -> int:
+	var width := minf(node.get_viewport_rect().size.x, max_width)
+	return clampi(int((width - 24.0) / card_width), 1, most)
+
+
+## The side margin that centers content of at most [param max_width].
+static func side_margin(node: CanvasItem, max_width: float) -> int:
+	return maxi(12, int((node.get_viewport_rect().size.x - max_width) / 2.0))
+
+
+## Wraps [param child] in left and right margins of [param side].
+static func sides(child: Control, side: int) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", side)
+	margin.add_theme_constant_override("margin_right", side)
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(child)
+	return margin
 
 
 static func theme() -> Theme:
@@ -222,6 +243,8 @@ static func chip(text: String, color: Color = JADE_LIGHT, icon: String = "") -> 
 	box.content_margin_bottom = 2
 	p.add_theme_stylebox_override("panel", box)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	# A chip keeps its own height next to taller neighbours.
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := hbox(4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -279,15 +302,19 @@ static func bar(value: float, max_value: float) -> ProgressBar:
 
 
 ## A scrolling column that fills its parent, for long lists.
-static func scroll_column() -> Array:
+## A scrolling column. [param side] is its left and right margin, wider on a
+## big screen to keep the content centered (see side_margin).
+static func scroll_column(side: int = 12) -> Array:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 12)
+	for edge in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + edge, 12)
+	for edge in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + edge, side)
 	var column := vbox(10)
 	margin.add_child(column)
 	s.add_child(margin)

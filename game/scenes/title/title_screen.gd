@@ -10,6 +10,9 @@ signal navigate(target: String)
 const SCENERY := {"main_hall": 1, "disciple_huts": 1, "training_yard": 1, "spirit_field": 1}
 
 var _scenery: MountainView
+var _column: VBoxContainer
+var _has_save := false
+var _confirm: Control
 
 
 func _ready() -> void:
@@ -68,6 +71,8 @@ func _ready() -> void:
 	# A save may also be on the server (a new device, or cleared browser data).
 	var backend: BackendService = get_node_or_null("/root/Backend")
 	var has_save := GameState.has_save() or (backend and backend.user_id() != "")
+	_has_save = has_save
+	_column = column
 	if has_save:
 		column.add_child(UiKit.primary(tr("UI_CONTINUE"), "continue", _continue, "today"))
 	if has_save:
@@ -82,7 +87,8 @@ func _ready() -> void:
 	options.add_child(UiKit.choice(tr("UI_LESS_MOTION"), "less_motion", Settings.reduce_motion, func() -> void: Settings.set_reduce_motion(not Settings.reduce_motion)))
 	column.add_child(options)
 
-	column.add_child(UiKit.button(tr("UI_TYPING_TEST"), "typing_test", func() -> void: navigate.emit("typing_test"), true))
+	if typing_test_shown():
+		column.add_child(UiKit.button(tr("UI_TYPING_TEST"), "typing_test", func() -> void: navigate.emit("typing_test"), true))
 	Motion.pop.call_deferred(card)
 
 
@@ -118,6 +124,45 @@ func _continue() -> void:
 	column.add_child(UiKit.label(tr(key), UiKit.SMALL_SIZE, UiKit.WARN))
 
 
+## The typing test is for testers: on the web it shows only when the page's
+## address asks for it (…/?typing), so players don't meet a developer tool.
+static func typing_test_shown() -> bool:
+	if not OS.has_feature("web"):
+		return true
+	return bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('typing')", true))
+
+
+## With a save, New game asks first: one tap shouldn't wipe a sect.
 func _new_game() -> void:
+	if _has_save and not is_instance_valid(_confirm):
+		_confirm = UiKit.vbox(6)
+		var warning := UiKit.label(tr("UI_NEW_GAME_CONFIRM"), UiKit.SMALL_SIZE, UiKit.WARN)
+		warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_confirm.add_child(warning)
+		var row := UiKit.hbox(6)
+		var start := UiKit.button(tr("UI_START_OVER"), "new_game_confirm", _start_new_game, false, "mountain")
+		start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(start)
+		var keep := UiKit.button(tr("UI_KEEP_PLAYING"), "new_game_cancel", func() -> void:
+			_confirm.queue_free()
+			_confirm = null)
+		keep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(keep)
+		_confirm.add_child(row)
+		_column.add_child(_confirm)
+		_column.move_child(_confirm, _column.get_children().find(_probe_node("new_game")) + 1)
+		return
+	if not _has_save:
+		_start_new_game()
+
+
+func _probe_node(id: String) -> Node:
+	for child in _column.get_children():
+		if child.has_meta("probe") and String(child.get_meta("probe")) == id:
+			return child
+	return null
+
+
+func _start_new_game() -> void:
 	GameState.new_game()
 	navigate.emit("game")

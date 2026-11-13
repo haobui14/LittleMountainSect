@@ -74,13 +74,13 @@ func test_mission_rewards_are_listed_and_empty_rewards_are_left_out() -> void:
 	assert_eq(ReportText.describe(fact, sect, "en"), "Test a came back from Hunt a Monster: it didn't go well.")
 
 
-func test_the_first_five_mornings_carry_an_elder_tip() -> void:
+func test_the_first_ten_mornings_carry_an_elder_tip() -> void:
 	TranslationServer.set_locale("en")
 	var sect := NewGame.create(1)
-	for day in range(1, 7):
+	for day in range(1, ReportText.ELDER_TIPS + 2):
 		sect.day = day
 		var has_tip := ReportText.morning(sect, "en").any(func(l: String) -> bool: return l.begins_with("Elder Mo Wen"))
-		assert_eq(has_tip, day <= 5, "day %d" % day)
+		assert_eq(has_tip, day <= ReportText.ELDER_TIPS, "day %d" % day)
 
 
 func test_every_quirk_has_a_talk_line_and_an_evening_line() -> void:
@@ -203,3 +203,44 @@ func test_every_world_fact_reads_as_a_sentence_in_both_languages() -> void:
 	assert_eq(ReportText.describe(_world_facts()[1], sect, "en"),
 		"Tournament day! Test a and Test b beat the Moonlit Tea Society, then lost to the Iron Frog Sect. The sect came second. Gained +20 Spirit Stones, +8 Reputation.")
 	assert_eq(ReportText.describe(_world_facts()[5], sect, "en"), "Traded with the Moonlit Tea Society: gave 15 Herbs, got 30 Spirit Stones.")
+
+
+func test_the_morning_says_when_a_hopeful_gave_up_waiting() -> void:
+	var sect := NewGame.create(5)
+	sect.day = Balance.RECRUIT_FIRST_DAY
+	Recruiting.roll(sect)
+	assert_false(sect.candidate.is_empty())
+	var name := Recruiting.candidate(sect).name_en
+	sect.day = int(sect.candidate["until"]) + 1
+	sect.next_candidate_day = sect.day + 10
+	Recruiting.roll(sect)
+	assert_true(sect.candidate.is_empty())
+	var morning := ReportText.morning(sect, "en")
+	assert_true(morning.any(func(l: String) -> bool: return l.contains(name) and l.contains("went home")))
+
+
+func test_the_evening_names_the_hills_and_rarely_repeats_a_small_moment() -> void:
+	var sect := NewGame.create(6)
+	var report := DayReport.new()
+	report.day = 1
+	var lines := ReportText.evening(report, sect, "en")
+	assert_true(lines.any(func(l: String) -> bool: return l.contains("hills gave")), "the land's daily harvest is explained")
+	var seen := {}
+	var size := ReportText.SECT_LIFE_LINES + 6
+	for day in range(1, size + 1):
+		var line := ReportText.flavor_line(day, sect, "en")
+		assert_false(seen.has(line), "day %d repeats: %s" % [day, line])
+		seen[line] = true
+
+
+func test_tomorrows_decisions_read_as_plans() -> void:
+	var sect := NewGame.create(6)
+	var d: Disciple = sect.disciples[0]
+	var decision := {"disciple": d.id, "action": "rest", "reason": "Naps."}
+	assert_string_contains(ReportText.decision_line(sect, decision, "en", true), "plans to rest tomorrow")
+	assert_string_contains(ReportText.decision_line(sect, decision, "en"), "decided to rest today")
+
+
+func test_chat_actions_lose_their_asterisks() -> void:
+	assert_eq(ChatView.plain_actions("*sighs* Fine. *naps*"), "(sighs) Fine. (naps)")
+	assert_eq(ChatView.plain_actions("No stars here."), "No stars here.")

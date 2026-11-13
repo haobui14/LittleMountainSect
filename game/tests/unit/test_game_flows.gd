@@ -127,7 +127,7 @@ func test_the_evening_story_arrives_and_its_decisions_shape_tomorrow() -> void:
 	GameState.next_morning()
 	var morning := ReportText.morning(GameState.sect, "en")
 	assert_has(morning, "Something stirs in the field.")
-	assert_true(morning.any(func(l: String) -> bool: return l.contains("I smell soup.")))
+	assert_false(morning.any(func(l: String) -> bool: return l.contains("I smell soup.")), "decisions show on the plan cards, not again in the morning")
 
 	# Overruling the decision costs Mood once.
 	GameState.start_planning()
@@ -369,3 +369,18 @@ func test_gifts_trades_alliances_and_elders_save_the_game() -> void:
 	assert_true(GameState.end_alliance("perfect_hair"))
 	assert_false(GameState.promote(sect.disciples[0].id), "not senior enough")
 	assert_eq(sect.revision, revision + 4)
+
+
+func test_a_reload_after_planning_comes_back_to_free_time_with_the_plan() -> void:
+	GameState.new_game(7)
+	GameState.start_planning()
+	var d := _first_disciple()
+	GameState.choose(d.id, "work")
+	assert_true(GameState.finish_planning())
+	assert_true(await GameState.load_game())
+	assert_eq(GameState.step, "free_time", "not back to the morning")
+	assert_eq(GameState.choice_of(d.id), "work", "the plan survived")
+	GameState.end_day()
+	assert_eq(GameState.sect.plan_draft, {}, "the next day starts fresh")
+	assert_true(await GameState.load_game())
+	assert_eq(GameState.step, "morning")

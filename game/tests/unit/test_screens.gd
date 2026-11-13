@@ -321,3 +321,98 @@ func test_after_the_tournament_the_day_can_be_planned_on_a_wide_screen() -> void
 	assert_true(probes.has("done_planning"), "the plan screen is built")
 	for id: String in sect.tournament["champions"]:
 		assert_false(probes.keys().any(func(p: String) -> bool: return p.begins_with("choose_%s_" % id)), "champion %s is away" % id)
+
+
+func test_finishing_the_plan_from_the_mountain_shows_free_time_on_today() -> void:
+	GameState.sect.event = {}
+	GameState.sect.candidate = {}
+	GameState.start_planning()
+	var screen := await _screen()
+	await _press(screen, "tab_mountain")
+	assert_true(_probes(screen).has("plot_spirit_field"), "on the Mountain")
+	await _press(screen, "done_planning")
+	assert_eq(GameState.step, "free_time")
+	await wait_process_frames(2)
+	var probes := _probes(screen)
+	assert_true(probes.has("chat_elder"), "free time opens on Today, with the chat list")
+	assert_false(probes.has("plot_spirit_field"))
+
+
+func test_the_team_card_title_keeps_its_width() -> void:
+	GameState.sect.event = {}
+	GameState.sect.candidate = {}
+	GameState.start_planning()
+	var screen := await _screen()
+	var free := GameState.sect.available_disciples()
+	for d in free.slice(0, 2):
+		await _press(screen, "choose_%s_gather_herbs" % d.id)
+	await wait_process_frames(3)
+	var name := ReportText.mission_name("gather_herbs")
+	var titles: Array[Label] = []
+	for label in screen.find_children("*", "Label", true, false):
+		if (label as Label).text == name:
+			titles.append(label)
+	assert_eq(titles.size(), 1, "the team card's title")
+	if titles.size() == 1:
+		assert_gt(titles[0].size.x, 80.0, "not one letter per line")
+		assert_lt(titles[0].size.y, 40.0, "one line tall")
+	assert_true(_has_text(screen, "Takes 1–2 days"), "the mission's length and gains")
+
+
+func test_the_canvas_is_about_one_unit_per_css_pixel_on_a_desktop() -> void:
+	var app := load("res://scenes/app.gd")
+	assert_almost_eq(app.zoom_for(Vector2(390, 844)), 390.0 / 480.0, 0.001, "a phone keeps a 480-unit column")
+	assert_almost_eq(app.zoom_for(Vector2(844, 390)), 390.0 / 480.0, 0.001, "a short window keeps 480 units of height")
+	assert_almost_eq(app.zoom_for(Vector2(1280, 800)), 1.0, 0.001, "a laptop: text at web size")
+	assert_almost_eq(app.zoom_for(Vector2(1920, 1080)), 1.35, 0.001, "a big screen: a little larger")
+
+
+func test_a_chat_keeps_its_draft_when_rebuilt() -> void:
+	var chat := ChatView.new("elder", "half a thought")
+	add_child_autofree(chat)
+	await wait_process_frames(1)
+	assert_eq(chat.draft(), "half a thought")
+
+
+func test_the_plan_says_what_tasks_bring_and_warns_when_everyone_leaves() -> void:
+	GameState.sect.event = {}
+	GameState.sect.candidate = {}
+	GameState.start_planning()
+	var screen := await _screen()
+	var d: Disciple = GameState.sect.available_disciples().filter(func(x: Disciple) -> bool: return x.progress < Balance.PROGRESS_MAX)[0]
+	await _press(screen, "choose_%s_train" % d.id)
+	assert_true(_has_text(screen, "cultivation progress a day"), "training says what it gives")
+	await _press(screen, "choose_%s_work" % d.id)
+	assert_true(_has_text(screen, "Brings in"), "work says what it brings")
+	for other in GameState.sect.disciples:
+		if other.status == "home" and not GameState.sect.is_away(other.id) and not other.is_injured() and not other.is_elder():
+			await _press(screen, "choose_%s_gather_herbs" % other.id)
+	var everyone_out := GameState.sect.disciples.all(func(x: Disciple) -> bool:
+		return x.status != "home" or GameState.sect.is_away(x.id) or GameState.plan.mission_of(x.id) != "")
+	assert_eq(_has_text(screen, "nobody will be home"), everyone_out)
+
+
+func test_a_building_says_how_many_stones_are_missing() -> void:
+	GameState.sect.resources["stones"] = 5
+	var screen := await _screen()
+	await _press(screen, "tab_mountain")
+	await _press(screen, "plot_training_yard")
+	assert_true(_has_text(screen, "more Spirit Stones needed"))
+
+
+func test_new_game_asks_before_replacing_a_saved_sect() -> void:
+	SaveStore.write(GameState.sect, PATH)
+	var day := GameState.sect.day
+	var title := TitleScreen.new()
+	add_child_autofree(title)
+	await wait_process_frames(2)
+	var probes := _probes(title)
+	assert_true(probes.has("continue"))
+	(probes["new_game"] as Button).pressed.emit()
+	await wait_process_frames(2)
+	probes = _probes(title)
+	assert_true(probes.has("new_game_confirm"), "one tap only asks")
+	assert_eq(GameState.sect.day, day, "the saved sect is untouched")
+	(probes["new_game_cancel"] as Button).pressed.emit()
+	await wait_process_frames(2)
+	assert_false(_probes(title).has("new_game_confirm"))

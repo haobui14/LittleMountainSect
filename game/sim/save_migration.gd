@@ -24,6 +24,9 @@ static func migrate(data: Variant) -> Dictionary:
 	if version == 3:
 		save = _v3_to_v4(save)
 		version = 4
+	if version == 4:
+		save = _v4_to_v5(save)
+		version = 5
 	save["version"] = version
 	return {"ok": true, "data": save}
 
@@ -89,4 +92,12 @@ static func _v3_to_v4(save: Dictionary) -> Dictionary:
 		candidate["disciple"]["role"] = "disciple"
 		candidate["disciple"]["joined_day"] = 1
 		candidate["disciple"]["travel"] = {}
+	return save
+
+
+## Version 5 keeps today's plan across a reload and tells the morning when a
+## hopeful gave up waiting.
+static func _v4_to_v5(save: Dictionary) -> Dictionary:
+	save["plan_draft"] = {}
+	save["candidate_left"] = {}
 	return save

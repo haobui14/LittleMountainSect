@@ -4,7 +4,7 @@ extends RefCounted
 ## and the random generator. [method to_dict] is the save; it carries a
 ## version number so older saves can be upgraded (see SaveMigration).
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 var day: int = 1
 var resources: Dictionary = {"stones": 0, "food": 0, "herbs": 0, "reputation": 0}
@@ -72,6 +72,12 @@ var letter: Dictionary = {}
 ## Disciples who ascended, so the Chronicle can still name them:
 ## [{id, name_en, name_vi, realm, day}].
 var alumni: Array[Dictionary] = []
+## Today's plan once the Sect Master has made it, so a reload goes back to
+## free time with the same plan: {} or {day, step, tasks, missions} (v5).
+var plan_draft: Dictionary = {}
+## A hopeful who gave up waiting last night, for the morning:
+## {} or {day, name_en, name_vi} (v5).
+var candidate_left: Dictionary = {}
 
 
 func _init() -> void:
@@ -244,6 +250,8 @@ func to_dict() -> Dictionary:
 		"next_travel_day": next_travel_day,
 		"letter": letter.duplicate(true),
 		"alumni": alumni.duplicate(true),
+		"plan_draft": plan_draft.duplicate(true),
+		"candidate_left": candidate_left.duplicate(true),
 	}
 
 
@@ -305,4 +313,6 @@ static func from_dict(data: Dictionary) -> Sect:
 	s.letter = DayReport._whole_numbers(data["letter"])
 	for alum: Dictionary in data["alumni"]:
 		s.alumni.append(DayReport._whole_numbers(alum))
+	s.plan_draft = DayReport._whole_numbers(data["plan_draft"])
+	s.candidate_left = DayReport._whole_numbers(data["candidate_left"])
 	return s

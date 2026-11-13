@@ -16,8 +16,8 @@
         "name": "Chu Ning",
         "pronouns": "he",
         "quirks": [
-          "competitive",
-          "secret_poet"
+          "stone_counter",
+          "kite_flyer"
         ],
         "realm": "qi_refining",
         "spirit_root": "water"
@@ -38,7 +38,7 @@
         "name": "Mei Baoping",
         "pronouns": "she",
         "quirks": [
-          "cloud_watcher",
+          "early_riser",
           "overly_polite"
         ],
         "realm": "qi_refining",
@@ -54,8 +54,8 @@
         "name": "Ma Huwen",
         "pronouns": "he",
         "quirks": [
-          "secret_poet",
-          "clumsy_alchemist"
+          "philosopher",
+          "stray_collector"
         ],
         "realm": "golden_core",
         "role": "elder",
@@ -71,8 +71,8 @@
         "name": "Guo Ning",
         "pronouns": "she",
         "quirks": [
-          "secret_poet",
-          "grudge_keeper"
+          "talks_to_sword",
+          "bad_liar"
         ],
         "realm": "foundation_building",
         "spirit_root": "earth",
@@ -95,8 +95,8 @@
         "name": "Liu Shan",
         "pronouns": "he",
         "quirks": [
-          "gossip",
-          "early_riser"
+          "clumsy_alchemist",
+          "neat_freak"
         ],
         "realm": "qi_refining",
         "spirit_root": "fire"
@@ -118,8 +118,8 @@
         "name": "Zhao Chun",
         "pronouns": "he",
         "quirks": [
-          "clumsy_alchemist",
-          "dramatic"
+          "secret_poet",
+          "competitive"
         ],
         "realm": "qi_refining",
         "spirit_root": "fire"

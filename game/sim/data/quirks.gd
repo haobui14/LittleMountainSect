@@ -28,6 +28,14 @@ const TAGS := {
 	"stray_collector": ["animals"],
 	"honest_to_a_fault": ["honesty"],
 	"early_riser": ["sleep"],
+	"rock_collector": ["collecting"],
+	"off_key_singer": ["music"],
+	"eager_cook": ["cooking"],
+	"always_lost": ["direction"],
+	"philosopher": ["thinking"],
+	"neat_freak": ["tidiness"],
+	"bad_liar": ["lying"],
+	"kite_flyer": ["sky"],
 }
 
 

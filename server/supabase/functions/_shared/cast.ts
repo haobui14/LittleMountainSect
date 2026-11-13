@@ -191,6 +191,38 @@ export const QUIRKS = {
     en: "wakes before the roosters and resents them for it",
     vi: "dậy sớm hơn cả gà trống và rất bực vì điều đó",
   },
+  rock_collector: {
+    en: "collects ordinary rocks and names every one",
+    vi: "sưu tầm đá thường và đặt tên cho từng viên",
+  },
+  off_key_singer: {
+    en: "sings all day, always slightly off-key",
+    vi: "hát suốt ngày, lúc nào cũng hơi lệch tông",
+  },
+  eager_cook: {
+    en: "insists on cooking, though nobody has asked",
+    vi: "nhất quyết đòi nấu ăn, dù chẳng ai nhờ",
+  },
+  always_lost: {
+    en: "gets lost walking between any two buildings",
+    vi: "đi giữa hai tòa nhà nào cũng lạc",
+  },
+  philosopher: {
+    en: "answers every question with a deeper question",
+    vi: "trả lời mọi câu hỏi bằng một câu hỏi sâu xa hơn",
+  },
+  neat_freak: {
+    en: "sweeps the same step forty times a day",
+    vi: "một ngày quét cùng một bậc thềm bốn mươi lần",
+  },
+  bad_liar: {
+    en: "lies often and badly, mostly about snacks",
+    vi: "hay nói dối mà nói dối rất dở, chủ yếu về đồ ăn vặt",
+  },
+  kite_flyer: {
+    en: "flies a kite at every chance, even indoors",
+    vi: "hễ có dịp là thả diều, kể cả trong nhà",
+  },
 } as const satisfies Record<string, Localized>;
 export type QuirkId = keyof typeof QUIRKS;
 export const QUIRK_IDS = Object.keys(QUIRKS) as [QuirkId, ...QuirkId[]];

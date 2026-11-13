@@ -42,3 +42,14 @@ func test_side_effects_show_and_the_elder_looks_like_the_elder() -> void:
 	var elder := Portrait.new("", true)
 	assert_eq([elder.hair_color, elder.ring], [Portrait.ELDER_HAIR, Portrait.ELDER_ROBE])
 	elder.free()
+
+
+func test_the_hair_suits_the_pronouns_the_stories_use() -> void:
+	var sect := NewGame.create(21)
+	for i in 40:
+		sect.disciples.append(DiscipleGenerator.generate(sect))
+	for d in sect.disciples:
+		var p := Portrait.of(d)
+		if d.pronouns in Portrait.STYLES_FOR:
+			assert_has(Portrait.STYLES_FOR[d.pronouns], p.hair_style, "%s (%s)" % [d.name_en, d.pronouns])
+		p.free()

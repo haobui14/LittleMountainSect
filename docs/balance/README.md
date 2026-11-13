@@ -25,6 +25,22 @@ CI runs 100 seeds × 120 days on every push and adds the report to the job summa
 godot --headless --path game -s res://tools/balance_sim.gd -- --seeds 100 --days 120 --out "$PWD/docs/balance/<label>.md"
 ```
 
+## After the first playtest ([playtest-fixes.md](playtest-fixes.md))
+
+The 10-day playtest (see [the notes](../playtests/2026-11-13-claude-10-days.md)) found a starved early game. Four numbers changed:
+
+- the first hopeful costs 30 Spirit Stones instead of 50 (10 per disciple, from 20 + 10);
+- a hopeful waits 3 days instead of 2;
+- an event that is 2 days overdue comes for sure the next morning two disciples are home;
+- rival Attitude drifts back every 5 days instead of 3.
+
+Both players still pass 100 × 120 and 300 × 240. For the sensible player:
+
+- about 32 events per seed instead of 25;
+- 5.8 recruits instead of 5.0, and 4 disciples by day 10 instead of 3;
+- 12 breakthroughs instead of 10;
+- wars remain rare: 9 declared in 100 seeds.
+
 ## M6 ([m6.md](m6.md))
 
 Both players pass 100 × 120. They also pass 300 seeds × 240 days (8 seasons) each.

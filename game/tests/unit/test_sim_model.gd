@@ -72,7 +72,7 @@ func test_migration_accepts_current_saves_and_rejects_others() -> void:
 
 
 func test_quirk_tags_keep_contradictions_apart() -> void:
-	assert_eq(Quirks.ids().size(), 20)
+	assert_eq(Quirks.ids().size(), 28)
 	assert_false(Quirks.compatible("early_riser", "lazy_genius"))
 	assert_false(Quirks.compatible("chosen_one", "chosen_one"))
 	assert_true(Quirks.compatible("afraid_of_chickens", "secret_poet"))

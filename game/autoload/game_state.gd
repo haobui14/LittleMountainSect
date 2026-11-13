@@ -302,6 +302,14 @@ func upgrade(building: String) -> bool:
 func finish_planning() -> bool:
 	if not plan_errors().is_empty():
 		return false
+	# Kept in the save, so a reload comes back to free time with this plan.
+	sect.plan_draft = {
+		"day": sect.day,
+		"step": "free_time",
+		"tasks": plan.tasks.duplicate(),
+		"missions": plan.missions.duplicate(true),
+	}
+	_save()
 	_go("free_time")
 	return true
 
@@ -369,6 +377,7 @@ func end_day() -> DayReport:
 	report = result
 	plan = null
 	chats = {}
+	sect.plan_draft = {}
 	sect.evening = {"day": result.day, "source": "written"}
 	_save()
 	_go("results")
@@ -525,9 +534,32 @@ func _open(loaded: Sect) -> void:
 	chats = {}
 	evening_state = "done" if not sect.evening.is_empty() else "idle"
 	picks = {}
-	_go("morning")
+	var draft := _plan_from_draft()
+	if draft:
+		plan = draft
+		_go("free_time")
+	else:
+		_go("morning")
 	await _fetch_event()
 	_fetch_letter()
+
+
+## Today's finished plan from the save, or null when there is none or it no
+## longer fits the sect.
+func _plan_from_draft() -> DayPlan:
+	var draft := sect.plan_draft
+	if draft.is_empty() or int(draft.get("day", 0)) != sect.day or String(draft.get("step", "")) != "free_time":
+		return null
+	if not World.pending(sect).is_empty():
+		return null
+	var restored := DayPlan.new()
+	for id: String in draft.get("tasks", {}):
+		restored.tasks[id] = String(draft["tasks"][id])
+	for entry: Dictionary in draft.get("missions", []):
+		var team: Array[String] = []
+		team.assign(Array(entry["team"]).map(func(id: Variant) -> String: return String(id)))
+		restored.add_mission(String(entry["mission"]), team)
+	return restored if restored.validate(sect).is_empty() else null
 
 
 func _go(next_step: String) -> void:

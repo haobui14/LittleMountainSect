@@ -40,7 +40,8 @@ const { chromium } = require("playwright");
     return [item.x + item.w / 2, item.y + item.h / 2];
   };
 
-  await page.goto(url);
+  // The title shows the typing test only when the address asks for it.
+  await page.goto(url.includes("?") ? `${url}&typing` : `${url}?typing`);
   // A first launch asks for 18+ before the title screen.
   const first = await page.waitForFunction(
     () => globalThis.lmsUi?.items?.age_check || globalThis.lmsUi?.items?.typing_test,

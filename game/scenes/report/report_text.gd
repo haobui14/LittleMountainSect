@@ -370,11 +370,34 @@ static func evening_items(report: DayReport, sect: Sect, locale: String) -> Arra
 			items.append({"text": describe(fact, sect, locale), "icon": fact_icon(fact)})
 	if not rested.is_empty():
 		items.append({"text": t("FACT_RESTED").format({"names": names(sect, rested, locale)}), "icon": "rest"})
-	if not sect.disciples.is_empty():
-		var d: Disciple = sect.disciples[(report.day * 7) % sect.disciples.size()]
-		var quirk: String = d.quirks[report.day % d.quirks.size()]
-		items.append({"text": t("EVENING_" + quirk.to_upper()).format({"name": d.display_name(locale)}), "icon": "chat"})
+	if sect.land > 0:
+		var gains := quantities({"food": Balance.LAND_FOOD * sect.land, "herbs": Balance.LAND_HERBS * sect.land})
+		items.append({"text": t("FACT_HILLS").format({"count": sect.land, "gains": gains}), "icon": "hill"})
+	var flavor := flavor_line(report.day, sect, locale)
+	if flavor != "":
+		items.append({"text": flavor, "icon": "chat"})
 	return items
+
+
+## The evening's small moment: a disciple's quirk or a bit of sect life. The
+## pool is every disciple's quirk lines plus the sect-life lines, walked in a
+## fixed order a day at a time, so no line comes back for many days.
+static func flavor_line(day: int, sect: Sect, locale: String) -> String:
+	var pool: Array[Dictionary] = []
+	for d in sect.disciples:
+		if d.status in ["home", "mission"] and not d.is_elder():
+			for quirk in d.quirks:
+				pool.append({"key": "EVENING_" + quirk.to_upper(), "name": d.display_name(locale)})
+	for i in SECT_LIFE_LINES:
+		pool.append({"key": "SECT_LIFE_%d" % (i + 1), "name": ""})
+	if pool.is_empty():
+		return ""
+	# A stride coprime with the pool's size visits every line before repeating.
+	var stride := 7
+	while pool.size() % stride == 0 or stride % pool.size() == 0:
+		stride += 2
+	var pick: Dictionary = pool[(day * stride) % pool.size()]
+	return t(String(pick["key"])).format({"name": pick["name"]})
 
 
 ## The icon for a fact's line in the evening.
@@ -468,11 +491,17 @@ static func chronicle_line(entry: Dictionary, sect: Sect, locale: String) -> Str
 
 
 ## The morning report for the sect's current day.
+## The Elder's tips, one a morning for the first days (ELDER_TIP_<day>).
+const ELDER_TIPS := 10
+## How many SECT_LIFE_<n> lines strings.csv has.
+const SECT_LIFE_LINES := 12
+
+
 static func morning(sect: Sect, locale: String) -> Array[String]:
 	var lines: Array[String] = [t("MORNING_DAY").format({"day": sect.day})]
 	if sect.day == 1:
 		lines.append(t("MORNING_FIRST"))
-	if sect.day <= 5:
+	if sect.day <= ELDER_TIPS:
 		lines.append(t("ELDER_TIP_%d" % sect.day))
 	for m in sect.missions:
 		lines.append(t("MORNING_AWAY").format({
@@ -504,25 +533,28 @@ static func morning(sect: Sect, locale: String) -> Array[String]:
 			lines.append(t("MORNING_READY").format({"name": who}))
 		for effect in d.side_effects():
 			lines.append(t("MORNING_EFFECT").format({"name": who, "effect": side_effect_name(effect.kind), "days": effect.days_left}))
+	if int(sect.candidate_left.get("day", 0)) == sect.day:
+		var gone := String(sect.candidate_left["name_vi" if locale == "vi" else "name_en"])
+		lines.append(t("MORNING_CANDIDATE_LEFT").format({"name": gone}))
 	var hopeful := Recruiting.candidate(sect)
 	if hopeful:
 		lines.append(t("MORNING_CANDIDATE").format({"name": hopeful.display_name(locale)}))
 	if int(sect.resources["food"]) == 0:
 		lines.append(t("MORNING_NO_FOOD"))
-	# Last night's AI story leaves a morning report and the disciples' decisions.
+	# Last night's AI story leaves a morning report. The disciples' decisions
+	# show on their plan cards, so they aren't repeated here.
 	var evening := sect.evening
 	if evening.get("source") == "ai" and int(evening.get("day", 0)) == sect.day - 1:
 		var report_text := String(evening.get("morning_report", ""))
 		if report_text != "":
 			lines.append(report_text)
-		for decision: Dictionary in evening.get("decisions", []):
-			lines.append(decision_line(sect, decision, locale))
 	return lines
 
 
-## "Lin decided to rest today: ‘My arms are noodles.’"
-static func decision_line(sect: Sect, decision: Dictionary, locale: String) -> String:
-	return t("MORNING_DECISION").format({
+## "Lin decided to rest today: ‘My arms are noodles.’", or in the evening
+## ([param tomorrow]) "Lin plans to rest tomorrow: …".
+static func decision_line(sect: Sect, decision: Dictionary, locale: String, tomorrow: bool = false) -> String:
+	return t("EVENING_DECISION" if tomorrow else "MORNING_DECISION").format({
 		"name": name_of(sect, String(decision["disciple"]), locale),
 		"action": t("ACTION_" + String(decision["action"]).to_upper()),
 		"reason": String(decision.get("reason", "")),

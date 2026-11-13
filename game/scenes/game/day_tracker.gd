@@ -47,7 +47,7 @@ func _init(step: String) -> void:
 		dot.last = i == GameState.STEPS.size() - 1
 		dot.state = "done" if i < at else ("current" if i == at else "next")
 		column.add_child(dot)
-		var name := UiKit.label(tr("UI_STEP_" + GameState.STEPS[i].to_upper()), UiKit.SMALL_SIZE - 2, UiKit.JADE if i == at else UiKit.SOFT_INK)
+		var name := UiKit.label(tr("UI_TRACK_" + GameState.STEPS[i].to_upper()), UiKit.SMALL_SIZE - 2, UiKit.JADE if i == at else UiKit.SOFT_INK)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(name)
 		add_child(column)

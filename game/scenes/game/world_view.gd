@@ -96,9 +96,11 @@ static func rival_card(sect: Sect, rival: String) -> Control:
 			resources.append(resource)
 	var gifts := UiKit.flow(6)
 	var waiting := false
+	var short := false
 	for resource: String in resources:
 		var check := Rivals.can_gift(sect, rival, resource)
 		waiting = waiting or check["reason"] == "too_soon"
+		short = short or check["reason"] == "not_enough"
 		var cost := ReportText.quantities({resource: Balance.GIFT_COST[resource]})
 		var b := UiKit.button(t("UI_GIFT").format({"cost": cost}), "gift_%s_%s" % [rival, resource], func() -> void: GameState.gift(rival, resource), false, resource)
 		b.disabled = not check["ok"]
@@ -106,6 +108,8 @@ static func rival_card(sect: Sect, rival: String) -> Control:
 	box.add_child(gifts)
 	if waiting:
 		box.add_child(UiKit.label(t("UI_GIFT_WAIT").format({"day": Rivals.next_gift_day(sect, rival)}), UiKit.SMALL_SIZE, UiKit.SOFT_INK))
+	elif short:
+		box.add_child(UiKit.label(t("UI_GIFT_SHORT"), UiKit.SMALL_SIZE, UiKit.SOFT_INK))
 
 	var deal := Rivals.offer(sect, rival)
 	var trade_check := Rivals.can_trade(sect, rival)

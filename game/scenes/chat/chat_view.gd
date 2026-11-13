@@ -31,8 +31,13 @@ var _typing_dots: Label
 var _expression := ""
 
 
-func _init(target_id: String) -> void:
+## Text typed but not sent, put back after the screen is rebuilt.
+var _draft := ""
+
+
+func _init(target_id: String, draft_text: String = "") -> void:
 	target = target_id
+	_draft = draft_text
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -101,6 +106,12 @@ func _ready() -> void:
 	add_child(footer)
 
 	_attach_input()
+	if _draft != "":
+		if _web:
+			_web.set_text(_draft)
+		else:
+			_input.text = _draft
+		_on_text(_draft)
 	Events.state_changed.connect(_refresh)
 	var backend: BackendService = get_node_or_null("/root/Backend")
 	if backend:
@@ -140,6 +151,13 @@ func _attach_input() -> void:
 		if not _input.text_changed.is_connected(_on_text):
 			_input.text_changed.connect(_on_text)
 			_input.text_submitted.connect(func(_t: String) -> void: _submit())
+
+
+## What is typed in the box but not sent yet.
+func draft() -> String:
+	if _web:
+		return _web.text()
+	return _input.text if _input else ""
 
 
 func _switch_box(on: bool) -> void:
@@ -301,7 +319,7 @@ func _bubble(line: Dictionary) -> Control:
 	var prefix := _name() + ": "
 	if text.begins_with(prefix):
 		text = text.substr(prefix.length())
-	var label := UiKit.label(text)
+	var label := UiKit.label(plain_actions(text))
 	theirs.add_child(label)
 	column.add_child(theirs)
 	var chips := UiKit.hbox(4)
@@ -321,6 +339,13 @@ func _bubble(line: Dictionary) -> Control:
 	spacer.size_flags_stretch_ratio = 0.25
 	row.add_child(spacer)
 	return row
+
+
+## "*sighs* Fine." reads "(sighs) Fine.": a bubble has no italics, and bare
+## asterisks look like a mistake.
+static func plain_actions(text: String) -> String:
+	var pattern := RegEx.create_from_string("\\*([^*\\n]+)\\*")
+	return pattern.sub(text, "($1)", true)
 
 
 ## Short lines get a snug bubble; long ones wrap across most of the row.

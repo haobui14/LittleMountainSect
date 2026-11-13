@@ -28,7 +28,7 @@ static func generate(sect: Sect) -> Disciple:
 		d.stats[helped] = d.stat(helped) + 1
 
 	d.spirit_root = rng.pick(Balance.SPIRIT_ROOTS)
-	d.quirks = _quirks(rng)
+	d.quirks = _quirks(rng, _quirks_in_use(sect))
 	d.realm = "qi_refining"
 	d.progress = rng.randi_range(0, 20)
 	d.clamp_values()
@@ -52,8 +52,25 @@ static func _unique_name(sect: Sect) -> Dictionary:
 	return name  # Thousands of combinations; a repeat after 30 tries is harmless.
 
 
-static func _quirks(rng: SimRng) -> Array[String]:
+## Quirks the sect's disciples and the hopeful at the gate already have.
+static func _quirks_in_use(sect: Sect) -> Dictionary:
+	var used := {}
+	for other in sect.disciples:
+		for quirk in other.quirks:
+			used[quirk] = true
+	if not sect.candidate.is_empty():
+		for quirk: Variant in sect.candidate["disciple"].get("quirks", []):
+			used[String(quirk)] = true
+	return used
+
+
+## Two quirks that don't contradict each other, avoiding the ones in [param
+## used] while enough others are left, so two disciples rarely share a joke.
+static func _quirks(rng: SimRng, used: Dictionary = {}) -> Array[String]:
 	var ids := Quirks.ids()
+	var fresh := ids.filter(func(q: String) -> bool: return not used.has(q))
+	if fresh.size() >= 4:
+		ids.assign(fresh)
 	var first: String = rng.pick(ids)
 	var partners := ids.filter(func(q: String) -> bool: return Quirks.compatible(first, q))
 	var second: String = rng.pick(partners)

@@ -22,6 +22,8 @@ static func short_handed(sect: Sect) -> bool:
 ## Ends a candidate's wait when it's over and maybe sends a new one.
 static func roll(sect: Sect) -> void:
 	if not sect.candidate.is_empty() and int(sect.candidate["until"]) < sect.day:
+		var gone: Dictionary = sect.candidate["disciple"]
+		sect.candidate_left = {"day": sect.day, "name_en": String(gone["name_en"]), "name_vi": String(gone["name_vi"])}
 		sect.candidate = {}
 	if not sect.candidate.is_empty():
 		return

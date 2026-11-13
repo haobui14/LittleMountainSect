@@ -28,7 +28,35 @@ func _ready() -> void:
 	layer.add_child(overlay)
 	add_child(layer)
 	Events.language_changed.connect(func(_locale: String) -> void: show_screen(_current))
+	get_window().size_changed.connect(_fit)
+	_fit()
 	show_screen("title" if Settings.age_confirmed else "first_launch")
+
+
+## Canvas units per CSS pixel. A roomy screen gets 1, so text is the size of
+## a web page's; a little more on a big screen. A phone, or any window under
+## 480 CSS pixels across or tall, is scaled down so its shorter side is 480
+## units, as the base viewport has it.
+static func zoom_for(css: Vector2) -> float:
+	var fit := minf(css.x, css.y) / 480.0
+	if fit < 1.0:
+		return fit
+	return clampf(css.y / 800.0, 1.0, 1.35)
+
+
+## Sizes the canvas from the window's CSS size. Without this the base
+## viewport (480x480, "expand") makes any landscape window 480 units tall,
+## so a desktop browser showed a phone layout blown up 1.7 times.
+func _fit() -> void:
+	var win := get_window()
+	if win.size.x <= 0 or win.size.y <= 0:
+		return
+	# On the web this is the browser's devicePixelRatio (1 when HiDPI is off).
+	var pixel_ratio := maxf(DisplayServer.screen_get_scale(), 1.0)
+	var scale := zoom_for(Vector2(win.size) / pixel_ratio) * pixel_ratio
+	var units := Vector2i(maxi(1, roundi(win.size.x / scale)), maxi(1, roundi(win.size.y / scale)))
+	if win.content_scale_size != units:
+		win.content_scale_size = units
 
 
 func show_screen(target: String) -> void:

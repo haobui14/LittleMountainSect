@@ -16,7 +16,13 @@ const ROOT_COLORS := {
 	"fire": Color(0.85, 0.45, 0.3),
 	"earth": Color(0.6, 0.48, 0.34),
 }
-const HAIR_STYLES: Array[String] = ["bun", "twin_buns", "bangs", "long"]
+const HAIR_STYLES: Array[String] = ["bun", "short", "twin_buns", "bangs", "long"]
+## The styles for each pronoun, so a face matches how the story speaks of
+## them: a "he" was once drawn with long hair, and the stories said "he".
+const STYLES_FOR: Dictionary = {
+	"he": ["bun", "short"],
+	"she": ["twin_buns", "bangs", "long"],
+}
 const HAIR_COLORS: Array[Color] = [
 	Color(0.16, 0.13, 0.12),
 	Color(0.29, 0.19, 0.13),
@@ -59,12 +65,18 @@ func _init(root: String = "", is_elder: bool = false) -> void:
 static func of(d: Disciple) -> Portrait:
 	var p := Portrait.new(d.spirit_root)
 	var h := absi((d.id + ":" + d.name_en).hash())
-	p.hair_style = HAIR_STYLES[h % HAIR_STYLES.size()]
+	p.hair_style = style_for(d.pronouns, h)
 	p.hair_color = HAIR_COLORS[(h / HAIR_STYLES.size()) % HAIR_COLORS.size()]
 	if d.has_effect("green_hair"):
 		p.hair_color = GREEN_HAIR
 	p.glowing = d.has_effect("glowing")
 	return p
+
+
+## A hair style that suits [param pronouns], picked by [param h].
+static func style_for(pronouns: String, h: int) -> String:
+	var styles: Array = STYLES_FOR.get(pronouns, HAIR_STYLES)
+	return String(styles[absi(h) % styles.size()])
 
 
 func _draw() -> void:
