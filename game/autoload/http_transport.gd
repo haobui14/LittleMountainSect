@@ -9,8 +9,7 @@ extends Node
 ## Returns {"code": HTTP status or 0, "body": text, "error": "" | "network" |
 ## "timeout"}.
 func send(method: int, url: String, headers: PackedStringArray, body: String, timeout: float) -> Dictionary:
-	var http := HTTPRequest.new()
-	http.timeout = timeout
+	var http := new_request(timeout)
 	add_child(http)
 	if http.request(url, headers, method, body) != OK:
 		http.queue_free()
@@ -23,3 +22,13 @@ func send(method: int, url: String, headers: PackedStringArray, body: String, ti
 		HTTPRequest.RESULT_TIMEOUT:
 			return {"code": 0, "body": "", "error": "timeout"}
 	return {"code": 0, "body": "", "error": "network"}
+
+
+## A request node for one call. It never unzips replies itself: on the web
+## the browser already has, and Supabase's REST API still shows the browser
+## its Content-Encoding header, so a second unzip would fail.
+static func new_request(timeout: float) -> HTTPRequest:
+	var http := HTTPRequest.new()
+	http.timeout = timeout
+	http.accept_gzip = false
+	return http

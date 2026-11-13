@@ -145,3 +145,33 @@ func test_memories_and_stored_stories_are_read_from_the_server() -> void:
 	assert_eq((await backend.memories("d1"))["data"], ["newest", "older"])
 	assert_eq((await backend.stored_evening(4))["data"], {"story": "Stored."})
 	assert_string_contains(fake.paths()[-1], "game_day=eq.4")
+
+
+func test_requests_never_unzip_replies_themselves() -> void:
+	# On the web the browser unzips replies, but Supabase's REST API still
+	# exposes Content-Encoding: gzip, and a second unzip fails.
+	var http := HttpTransport.new_request(10.0)
+	assert_false(http.accept_gzip)
+	http.free()
+
+
+func test_any_answer_brings_the_status_back_online() -> void:
+	await backend.refresh_energy()
+	backend._go_offline()
+	assert_eq(backend.status, "offline")
+	backend._offline_until = 0.0
+	var result: Dictionary = await backend.refresh_energy()
+	assert_true(result["ok"])
+	assert_eq(backend.status, "online", "a working call clears the offline badge")
+
+
+func test_spirit_energy_counts_are_whole_numbers() -> void:
+	await backend.refresh_energy()
+	assert_typeof(backend.energy["left"], TYPE_INT, "shown as 50, not 50.0")
+
+
+func test_updating_the_player_asks_for_the_row_back() -> void:
+	# The browser's fetch aborts reading an empty 204 reply.
+	await backend.update_player({"language": "vi"})
+	var patch: Dictionary = fake.requests.back()
+	assert_eq(fake.header(patch, "Prefer"), "return=representation")

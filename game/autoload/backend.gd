@@ -124,6 +124,10 @@ func refresh_energy() -> Dictionary:
 	var result := await _call(HTTPClient.METHOD_POST, "/rest/v1/rpc/spirit_energy_status", {}, TIMEOUT["rest"])
 	if result["ok"] and result["data"] is Dictionary:
 		energy = result["data"]
+		# JSON numbers arrive as floats; Spirit Energy is a whole number.
+		for key: String in energy:
+			if energy[key] is float:
+				energy[key] = int(energy[key])
 		energy_changed.emit(energy)
 	return result
 
@@ -186,7 +190,9 @@ func write_save(save: Dictionary, revision: int) -> Dictionary:
 func update_player(fields: Dictionary) -> Dictionary:
 	if not await _ensure_session():
 		return {"ok": false, "error": "offline"}
-	return await _call(HTTPClient.METHOD_PATCH, "/rest/v1/players?id=eq.%s" % user_id(), fields, TIMEOUT["rest"])
+	# Ask for the row back: the browser's fetch aborts reading an empty 204
+	# reply, which the game would take for a lost connection.
+	return await _call(HTTPClient.METHOD_PATCH, "/rest/v1/players?id=eq.%s" % user_id(), fields, TIMEOUT["rest"], false, ["Prefer: return=representation"])
 
 
 # Sessions ---------------------------------------------------------------------
@@ -279,6 +285,9 @@ func _call(method: int, path: String, body: Variant, timeout: float, gateway: bo
 			if String(response["error"]) != "timeout":
 				_go_offline()
 			return {"ok": false, "code": 0, "data": null, "error": String(response["error"])}
+		# Any answer at all means the server is reachable again.
+		if status != "online":
+			_set_status("online")
 		var data: Variant = _parse(response["body"])
 		# The gateway answers 503 with a written line when something broke on
 		# its side; that's still a usable reply.
