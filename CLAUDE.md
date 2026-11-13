@@ -31,6 +31,7 @@ A funny, warm xianxia sect-management web game. It is built with Godot 4 (GDScri
    - The Compatibility renderer
    - A single-threaded export
    - No streamed HTTP replies, so show a "thinking" animation instead
+   - `HttpTransport` keeps `accept_gzip` off. Supabase's REST API shows the browser its `Content-Encoding`, so Godot would try to unzip replies the browser already unzipped, and every REST call would fail. A `PATCH` asks for the row back (`Prefer: return=representation`), because fetch aborts reading an empty 204.
 7. **Claude API settings** (see "Claude API settings" in docs/GDD.md):
    - The model name `claude-haiku-5-5` lives in one server setting.
    - Use structured outputs (`output_config.format`) and set `effort` explicitly. Build the schema with `_shared/json_schema.ts`, not the SDK's `zodOutputFormat`, which in SDK 1.4.0 turns `enum` into a description.
@@ -74,8 +75,8 @@ node tools/web-check/play_check.cjs http://127.0.0.1:8060/index.html /tmp 10 --o
 ```
 
 - `--offline` blocks Supabase, so every chat and evening must fall back to written text. CI's web-build job runs it this way on every push, with Playwright pinned as `PLAYWRIGHT_VERSION` in `ci.yml`.
-- Without `--offline`, the game talks to the hosted project and spends Spirit Energy. This container can't reach `*.supabase.co`, so run it offline here.
-- `typing_check.cjs` always blocks the server.
+- Without `--offline`, the game talks to the hosted project and spends Spirit Energy. Sessions on the personal cloud environment `LittleMountainSect` can reach the project host; others can't, so run it offline there. The offline check can't catch problems with real server replies, so check online after any change to `Backend` or `HttpTransport`.
+- `typing_check.cjs` always blocks the server. It opens the page with `?typing`, the only way the title screen shows the typing test on the web (testers use https://haobui14.github.io/LittleMountainSect/?typing).
 - For the M5 exit check, play 30 days locally by passing `30` instead of `10`. A 30-day run reaches the first tournament (day 30).
 - `--phone` or `--desktop` runs one size only. When a wait times out, the error lists the page errors seen so far.
 
@@ -149,7 +150,7 @@ Live evals and the gateway smoke test run in the manual **AI live tests** workfl
 |---|---|
 | `game/` | The Godot project: `autoload/`, `scenes/`, `sim/` (the rules engine), `i18n/`, `assets/` and `tests/` (GUT) |
 | `game/autoload/` | `GameState` (the game loop, chats, the evening story, saves), `Backend` (anonymous sign-in, the session, retries, server saves; HTTP goes through `HttpTransport`, which tests replace with `tests/helpers/fake_transport.gd`), `SaveStore` (local saves), `Settings`, `Events` and `UiProbe` |
-| `game/scenes/` | Screens built in code from `ui/ui_kit.gd`. The canvas is 480×480 with `expand`, so every screen must work narrow (an upright phone) and wide. Tag clickable controls with `UiKit.probe()` so browser checks can click them |
+| `game/scenes/` | Screens built in code from `ui/ui_kit.gd`. The base canvas is 480×480 with `expand`, and `App._fit()` sizes it from the window's CSS size: a phone's shorter side is 480 units, and a desktop gets about one unit per CSS pixel. Every screen must work narrow (an upright phone) and wide. On wide screens the content is centered and capped (`UiKit.TODAY_MAX`, `UiKit.WIDE_MAX`). Tag clickable controls with `UiKit.probe()` so browser checks can click them |
 | `game/scenes/ui/` | `UiKit`, plus three helpers. `Art` turns SVG written in code into cached textures. `Icons` holds the icon set as SVG. `Motion` has the animations, which become no-ops when `Settings.reduce_motion` ("Less motion") is on. Floating text and sparkles go on the overlay layer that `app.gd` adds, which screen rebuilds don't clear. Inside containers, animate only `modulate` and `scale`, because containers reset `position` |
 | `game/scenes/game/` | `GameScreen` (tabs: Today, Mountain, Disciples, World) rebuilds itself on every state change; cards pop in only when the step, tab or day changes. The illustrated Mountain is `mountain_art.gd` (SVG) and `mountain_view.gd` (plots, selection, animation). The World tab is `world_view.gd` (rivals, land, the Chronicle). Also the day tracker and the morning cards (events, hopefuls, the tournament, battles, travel requests and letters) |
 | `game/config/` | `backend.json`: the public Supabase URL and publishable key |

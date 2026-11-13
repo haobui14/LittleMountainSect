@@ -145,7 +145,7 @@ The sect uses 4 resources: Spirit Stones (money), Food, Herbs, and Reputation. T
 | Library | 60 / 140 / 280 | Studying gains 10 + Wit a day. At 100, the disciple learns the next level of their technique, up to the Library's level |
 | Mission Hall | 50 / 120 / 240 | Level 1 unlocks Escort a Merchant, level 2 Explore a Secret Realm. Level 3 gives +25% mission rewards |
 
-**Growth.** From day 3, a hopeful comes to the gate every 4–7 days while the sect has room, and waits for 2 days. Taking them in costs 20 Spirit Stones plus 10 per disciple.
+**Growth.** From day 3, a hopeful comes to the gate every 4–7 days while the sect has room, and waits for 3 days. Taking them in costs 10 Spirit Stones per disciple already in the sect: 30 for the first one in a sect of three. If nobody takes them in, the next morning says they went home.
 
 ### Missions
 
@@ -171,7 +171,7 @@ Disciples never die. A lost disciple comes home through the rescue event, and on
 
 Small problems keep the days lively, such as a spirit goose that claims the Kitchen or a wandering master who offers a lesson.
 
-- **When:** from day 3, each night after a cooldown of 2–3 days, with a 50% chance. The event waits for the player in the morning, before the day plan.
+- **When:** from day 3, each night after a cooldown of 2–3 days, with a 50% chance; once an event is 2 days overdue, it comes for sure on the next morning with two disciples at home. The event waits for the player in the morning, before the day plan.
 - **What:** the rules pick one of 20 problems (none of the last 5 again), a place the mountain has, and a pair of disciples at home. A lost disciple's rescue comes before anything else.
 - **Choices:** each problem has 3 choices, and at least one is free. The rules roll the result and change resources, Mood, a relationship, progress, side effects, injuries or pills.
 - **Words:** Claude writes the title, the story and the choices' text for 2 Spirit Energy, the night before. Without it, the game uses the written text for each problem.
@@ -191,7 +191,7 @@ Wars are big contests for land and Reputation. Losing costs resources and land, 
 **How it works (M6).** Every number is in `game/sim/balance.gd` and `game/sim/data/rivals.gd`, tuned with the balance sim ([report](balance/m6.md)).
 
 - **Attitude and Trust:**
-  - Each sect has an Attitude (−100 to 100) that drifts back toward its own starting point every 3 days. The Iron Frog Sect starts at −20, the Moonlit Tea Society at +10 and the Perfect Hair Pavilion at 0.
+  - Each sect has an Attitude (−100 to 100) that drifts back toward its own starting point by 1 every 5 days. The Iron Frog Sect starts at −20, the Moonlit Tea Society at +10 and the Perfect Hair Pavilion at 0.
   - Each sect also has a Trust (0 to 100, starting at 30).
   - The World tab shows Attitude as a word: hostile, cold, wary, neutral, friendly, warm, or allied.
 - **Gifts:**
